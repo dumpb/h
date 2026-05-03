@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion — {{ hotel_name }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏨</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg-base:#090B11;--bg-surface:#0F1219;--bg-card:#161B27;--bg-elevated:#1E2535;
+  --bg-hover:#252D40;--bg-input:#111622;
+  --gold-deep:#8A6520;--gold:#C5973A;--gold-bright:#E2B557;--gold-pale:#F0D899;
+  --gold-ghost:rgba(197,151,58,0.08);--gold-border:rgba(197,151,58,0.22);--gold-glow:rgba(197,151,58,0.15);
+  --text-primary:#EEE8DF;--text-secondary:#9AA3B2;--text-muted:#58627A;--text-gold:#C5973A;--text-invert:#0A0C12;
+  --success:#3DAB80;--danger:#D95F5F;--danger-bg:rgba(217,95,95,0.10);--danger-border:rgba(217,95,95,0.25);
+  --border:rgba(255,255,255,0.07);--border-md:rgba(255,255,255,0.11);--border-strong:rgba(255,255,255,0.16);
+  --font-display:'Cormorant Garamond',Georgia,serif;--font-ui:'Outfit',system-ui,sans-serif;--font-mono:'DM Mono',monospace;
+  --radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;
+  --t-fast:120ms ease;--t-med:220ms ease;
+}
+
+.light-mode{
+  --bg-base:#F5F0E8;--bg-surface:#FFFFFF;--bg-card:#FFFFFF;--bg-elevated:#EDE8DF;
+  --bg-hover:#E4DDD2;--bg-input:#FAF8F5;
+  --text-primary:#1A1F2E;--text-secondary:#4A5568;--text-muted:#7A8499;
+  --border:rgba(0,0,0,0.07);--border-md:rgba(0,0,0,0.11);--border-strong:rgba(0,0,0,0.16);
+  --gold-ghost:rgba(197,151,58,0.10);--gold-border:rgba(197,151,58,0.28);
+}
+
+html,body{height:100%;font-family:var(--font-ui);font-size:14px;-webkit-font-smoothing:antialiased}
+body{
+  background:var(--bg-base);color:var(--text-primary);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:background .3s,color .3s;min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(197,151,58,0.07) 0%, transparent 70%);
+}
+
+.top-bar{position:fixed;top:0;right:0;padding:14px 20px;display:flex;gap:8px;z-index:10}
+.top-btn{
+  background:var(--bg-elevated);border:1px solid var(--border-md);color:var(--text-secondary);
+  padding:6px 14px;border-radius:var(--radius-md);cursor:pointer;font-size:12px;
+  font-family:var(--font-ui);font-weight:500;transition:all var(--t-fast);letter-spacing:0.04em;
+}
+.top-btn:hover{border-color:var(--gold-border);color:var(--gold-bright)}
+
+.login-wrap{width:100%;max-width:400px;padding:24px}
+
+.brand{text-align:center;margin-bottom:36px}
+.brand-mark{
+  width:52px;height:52px;margin:0 auto 14px;
+  background:linear-gradient(135deg,var(--gold-deep),var(--gold-bright));
+  clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+}
+.brand-name{
+  font-family:var(--font-display);font-size:28px;font-weight:400;
+  color:var(--gold-bright);letter-spacing:0.06em;
+}
+.brand-sub{
+  font-size:10px;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--text-muted);margin-top:6px;font-weight:500;
+}
+
+.login-card{
+  background:var(--bg-card);border:1px solid var(--border-md);border-radius:var(--radius-xl);
+  padding:36px 32px;box-shadow:0 24px 64px rgba(0,0,0,0.45);
+  transition:background .3s,border-color .3s;
+}
+
+.error-box{
+  background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--danger);
+  padding:11px 16px;border-radius:var(--radius-md);font-size:13px;margin-bottom:20px;
+}
+
+.form-group{margin-bottom:20px}
+.form-label{
+  display:block;font-size:11px;font-weight:500;color:var(--text-secondary);
+  letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;
+}
+.form-control{
+  width:100%;height:44px;padding:0 14px;
+  background:var(--bg-input);border:1px solid var(--border-md);border-radius:var(--radius-md);
+  color:var(--text-primary);font-family:var(--font-ui);font-size:14px;
+  transition:border-color var(--t-fast),box-shadow var(--t-fast);outline:none;
+}
+.form-control::placeholder{color:var(--text-muted)}
+.form-control:hover{border-color:var(--border-strong)}
+.form-control:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+
+.btn-login{
+  width:100%;height:46px;
+  background:var(--gold);color:var(--text-invert);border:none;border-radius:var(--radius-md);
+  font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-ui);
+  letter-spacing:0.06em;text-transform:uppercase;
+  transition:background var(--t-fast),transform var(--t-fast);
+}
+.btn-login:hover{background:var(--gold-bright);transform:translateY(-1px)}
+.btn-login:active{transform:translateY(0)}
+
+.footer{
+  position:fixed;bottom:0;width:100%;text-align:center;padding:14px;
+  color:var(--text-muted);font-size:11px;letter-spacing:0.06em;font-family:var(--font-mono);
+}
+
+[dir="rtl"] .form-label{text-align:right}
+[dir="rtl"] .top-bar{right:auto;left:0}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="top-btn" id="btnLang" onclick="toggleLang()">FR / AR</button>
+  <button class="top-btn" id="btnTheme" onclick="toggleTheme()">☀</button>
+</div>
+
+<div class="login-wrap">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div class="brand-name" id="hotelTitle">{{ hotel_name }}</div>
+    <div class="brand-sub" data-i18n="login_subtitle">Système de Gestion Hôtelière</div>
+  </div>
+
+  <div class="login-card">
+    {% if error %}
+    <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="form-group">
+        <label class="form-label" data-i18n="password_label">Mot de passe</label>
+        <input class="form-control" type="password" name="password" id="password" autofocus required>
+      </div>
+      <button type="submit" class="btn-login" data-i18n="login_btn">Se connecter</button>
+    </form>
+  </div>
+</div>
+
+<div class="footer" data-i18n="footer">Système de Gestion Hôtelière — Réseau Local v1.0</div>
+
+<script>
+const T={
+  fr:{login_subtitle:'Système de Gestion Hôtelière',password_label:'Mot de passe',password_placeholder:'Entrez le mot de passe',login_btn:'Se connecter',footer:'Système de Gestion Hôtelière — Réseau Local v1.0'},
+  ar:{login_subtitle:'نظام إدارة الفندق',password_label:'كلمة المرور',password_placeholder:'أدخل كلمة المرور',login_btn:'تسجيل الدخول',footer:'نظام إدارة الفندق — الشبكة المحلية v1.0'}
+};
+let lang=localStorage.getItem('lang')||'fr';
+let theme=localStorage.getItem('theme')||'dark';
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.body.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(T[lang]&&T[lang][k])el.textContent=T[lang][k];
+  });
+  const pw=document.getElementById('password');
+  if(pw&&T[lang])pw.placeholder=T[lang].password_placeholder||'';
+}
+function applyTheme(){
+  document.body.classList.toggle('light-mode',theme==='light');
+  document.getElementById('btnTheme').textContent=theme==='light'?'🌙':'☀';
+}
+function toggleLang(){lang=lang==='fr'?'ar':'fr';localStorage.setItem('lang',lang);applyLang();}
+function toggleTheme(){theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);applyTheme();}
+applyLang();applyTheme();
+</script>
+</body>
+</html>

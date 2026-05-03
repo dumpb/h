@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant -- Hotel</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏨</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg-base:#090B11;--bg-surface:#0F1219;--bg-card:#161B27;--bg-elevated:#1E2535;
+  --bg-hover:#252D40;--bg-input:#111622;
+  --gold-deep:#8A6520;--gold:#C5973A;--gold-bright:#E2B557;
+  --gold-ghost:rgba(197,151,58,0.08);--gold-border:rgba(197,151,58,0.22);--gold-glow:rgba(197,151,58,0.15);
+  --text-primary:#EEE8DF;--text-secondary:#9AA3B2;--text-muted:#58627A;--text-invert:#0A0C12;
+  --accent:#C5973A;--accent-hover:#E2B557;
+  --success:#3DAB80;--success-bg:rgba(61,171,128,0.10);--success-border:rgba(61,171,128,0.25);
+  --danger:#D95F5F;--danger-bg:rgba(217,95,95,0.10);--danger-border:rgba(217,95,95,0.25);
+  --border:rgba(255,255,255,0.07);--border-md:rgba(255,255,255,0.11);--border-strong:rgba(255,255,255,0.16);
+  --font-display:'Cormorant Garamond',Georgia,serif;--font-ui:'Outfit',system-ui,sans-serif;--font-mono:'DM Mono',monospace;
+  --radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--t-fast:120ms ease;--t-med:220ms ease;
+}
+
+.light-mode{
+  --bg-base:#F5F0E8;--bg-surface:#FFFFFF;--bg-card:#FFFFFF;--bg-elevated:#EDE8DF;
+  --bg-hover:#E4DDD2;--bg-input:#FAF8F5;
+  --text-primary:#1A1F2E;--text-secondary:#4A5568;--text-muted:#7A8499;
+  --border:rgba(0,0,0,0.07);--border-md:rgba(0,0,0,0.11);--border-strong:rgba(0,0,0,0.16);
+  --gold-ghost:rgba(197,151,58,0.10);--gold-border:rgba(197,151,58,0.28);
+}
+
+html{height:100%}
+body{min-height:100%;font-family:var(--font-ui);font-size:14px;background:var(--bg-base);color:var(--text-primary);transition:background .3s,color .3s;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+
+.navbar{background:var(--bg-surface);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;transition:background .3s}
+.nav-logo{font-family:var(--font-display);font-size:22px;font-weight:600;color:var(--gold-bright);letter-spacing:0.05em;display:flex;align-items:center;gap:10px}
+.nav-logo-mark{width:22px;height:22px;background:var(--gold);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);flex-shrink:0}
+.nav-right{display:flex;align-items:center;gap:6px}
+.nav-btn{background:var(--bg-elevated);border:1px solid var(--border-md);color:var(--text-secondary);padding:6px 14px;border-radius:var(--radius-md);cursor:pointer;font-size:12px;font-weight:500;font-family:var(--font-ui);transition:all var(--t-fast);letter-spacing:0.03em;text-decoration:none;white-space:nowrap}
+.nav-btn:hover{border-color:var(--gold-border);color:var(--gold-bright)}
+.nav-btn.danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
+.nav-btn.danger:hover{background:rgba(217,95,95,0.18)}
+.nav-clock{font-family:var(--font-mono);font-size:13px;color:var(--gold-bright);letter-spacing:0.06em;padding:0 8px}
+
+.bell-wrap{position:relative;cursor:pointer}
+.bell-btn{background:var(--bg-elevated);border:1px solid var(--border-md);border-radius:var(--radius-md);padding:6px 10px;font-size:16px;transition:all var(--t-fast);position:relative;display:flex;align-items:center}
+.bell-btn:hover{border-color:var(--gold-border)}
+.bell-badge{position:absolute;top:-5px;right:-5px;background:var(--danger);color:#fff;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;display:none;align-items:center;justify-content:center;font-family:var(--font-mono)}
+.bell-badge.show{display:flex}
+.bell-dropdown{position:absolute;top:46px;right:0;width:320px;max-height:360px;overflow-y:auto;background:var(--bg-elevated);border:1px solid var(--border-md);border-radius:var(--radius-lg);box-shadow:0 16px 48px rgba(0,0,0,.5);display:none;z-index:200}
+.bell-dropdown.open{display:block}
+.dd-header{padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--accent);letter-spacing:0.08em;text-transform:uppercase}
+.dd-item{padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;transition:background var(--t-fast)}
+.dd-item:hover{background:var(--bg-hover)}
+.dd-room{font-family:var(--font-mono);font-size:12px;color:var(--gold-bright);background:var(--gold-ghost);padding:1px 6px;border-radius:var(--radius-sm)}
+.dd-time{font-size:11px;color:var(--text-muted);margin-top:3px;font-family:var(--font-mono)}
+.dd-empty{padding:20px;text-align:center;color:var(--text-muted);font-size:13px}
+[dir="rtl"] .bell-dropdown{right:auto;left:0}
+
+.main-content{flex:1;display:flex;flex-direction:column;align-items:center;padding:40px 24px}
+
+.page-title{font-family:var(--font-display);font-size:36px;font-weight:300;color:var(--text-primary);margin-bottom:8px;text-align:center;letter-spacing:0.04em}
+.page-title span{color:var(--accent);font-style:italic}
+.page-divider{width:60px;height:2px;background:linear-gradient(to right,var(--gold),transparent);margin:0 auto 32px;border-radius:1px}
+
+.verify-card{background:var(--bg-card);border:1px solid var(--border-md);border-radius:var(--radius-xl);padding:32px 36px;width:100%;max-width:460px;text-align:center;transition:background .3s,border-color .3s;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.verify-label{font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px}
+.room-input{width:100%;padding:16px;background:var(--bg-input);border:1px solid var(--border-md);border-radius:var(--radius-lg);color:var(--text-primary);font-size:32px;font-weight:300;text-align:center;font-family:var(--font-display);letter-spacing:4px;transition:border-color var(--t-fast),box-shadow var(--t-fast);outline:none}
+.room-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--gold-glow)}
+
+.btn-row{display:flex;gap:10px;margin-top:14px}
+.btn-verify{flex:1;padding:14px;background:var(--accent);color:var(--text-invert);border:none;border-radius:var(--radius-md);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-ui);transition:background var(--t-fast),transform var(--t-fast);letter-spacing:0.08em;text-transform:uppercase}
+.btn-verify:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.btn-verify:active{transform:translateY(0)}
+.btn-use{flex:1;padding:14px;border:none;border-radius:var(--radius-md);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-ui);transition:background var(--t-fast),transform var(--t-fast);letter-spacing:0.08em;text-transform:uppercase}
+.btn-use:hover{transform:translateY(-1px)}
+.btn-use:active{transform:translateY(0)}
+.btn-lunch{background:var(--success);color:#fff}
+.btn-lunch:hover{background:#35c28d}
+.btn-dinner{background:#7C5CBF;color:#fff}
+.btn-dinner:hover{background:#9472D4}
+
+.result-card{margin-top:20px;padding:22px 28px;border-radius:var(--radius-xl);text-align:center;width:100%;max-width:460px;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.result-card.show{opacity:1;transform:translateY(0)}
+.result-card.allowed{background:var(--success-bg);border:1px solid var(--success-border)}
+.result-card.denied{background:var(--danger-bg);border:1px solid var(--danger-border)}
+.result-icon{font-size:32px;margin-bottom:6px}
+.result-name{font-family:var(--font-display);font-size:22px;font-weight:400}
+.result-card.allowed .result-name{color:var(--success)}
+.result-card.denied .result-name{color:var(--danger)}
+.result-room{font-size:12px;color:var(--text-muted);margin-top:3px;font-family:var(--font-mono)}
+.result-msg{font-size:13px;font-weight:500;margin-top:8px;letter-spacing:0.04em}
+.result-card.allowed .result-msg{color:var(--success)}
+.result-card.denied .result-msg{color:var(--danger)}
+
+.info-row{display:flex;gap:16px;width:100%;max-width:760px;margin-top:28px;flex-wrap:wrap}
+.info-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;flex:1;min-width:280px;transition:background .3s,border-color .3s}
+.info-card-title{font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.counter-big{font-family:var(--font-display);font-size:48px;font-weight:300;color:var(--gold-bright);text-align:center;padding:8px 0;line-height:1}
+.history-list{list-style:none;max-height:220px;overflow-y:auto}
+.history-item{padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.history-item:last-child{border-bottom:none}
+.h-room{font-family:var(--font-mono);font-size:11px;color:var(--gold-bright);background:var(--gold-ghost);padding:1px 6px;border-radius:var(--radius-sm)}
+.h-status{font-weight:500;font-size:11px;letter-spacing:0.04em}
+.h-status.ok{color:var(--success)}
+.h-status.no{color:var(--danger)}
+.h-time{color:var(--text-muted);font-size:10px;font-family:var(--font-mono)}
+.empty-text{text-align:center;padding:16px;color:var(--text-muted);font-size:13px}
+
+.notif-toast{position:fixed;right:20px;background:var(--bg-elevated);border:1px solid var(--gold-border);border-radius:var(--radius-lg);padding:16px 20px;min-width:290px;max-width:360px;z-index:10000;transform:translateX(calc(100% + 40px));transition:transform .5s cubic-bezier(.68,-.55,.265,1.55),top .3s ease;color:var(--text-primary);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.notif-toast.visible{transform:translateX(0)}
+.nt-room{font-family:var(--font-display);font-size:24px;font-weight:400;color:var(--gold-bright);letter-spacing:0.06em}
+.nt-name{font-size:14px;font-weight:500;margin-top:3px}
+.nt-msg{font-size:12px;color:var(--text-muted);margin-top:5px}
+.nt-time{font-size:10px;color:var(--text-muted);margin-top:5px;font-family:var(--font-mono)}
+[dir="rtl"] .notif-toast{right:auto;left:20px;transform:translateX(calc(-100% - 40px))}
+[dir="rtl"] .notif-toast.visible{transform:translateX(0)}
+
+.footer{text-align:center;padding:14px;color:var(--text-muted);font-size:11px;border-top:1px solid var(--border);margin-top:auto;font-family:var(--font-mono);letter-spacing:0.06em}
+
+[dir="rtl"] .nav-right{flex-direction:row-reverse}
+[dir="rtl"] .history-item{flex-direction:row-reverse}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+.conn-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px;transition:background .3s}
+.conn-dot.online{background:#3DAB80;box-shadow:0 0 6px rgba(61,171,128,0.5)}
+.conn-dot.offline{background:#D95F5F;box-shadow:0 0 6px rgba(217,95,95,0.5);animation:pulse-red 1.5s infinite}
+@keyframes pulse-red{0%,100%{opacity:1}50%{opacity:0.4}}
+.offline-badge{font-size:10px;color:var(--danger);font-family:var(--font-mono);margin-left:2px}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-mark"></div>
+    <span id="navHotelName">Hotel</span>
+  </div>
+  <div class="nav-right">
+    <span class="conn-dot online" id="connDot" title="Connecte"></span>
+    <span class="nav-clock" id="navClock">--:--:--</span>
+    <div class="bell-wrap" id="bellWrap" onclick="toggleBell()">
+      <div class="bell-btn">🔔<span class="bell-badge" id="bellBadge">0</span></div>
+      <div class="bell-dropdown" id="bellDropdown">
+        <div class="dd-header" data-i18n="notifications">Notifications</div>
+        <div id="bellList"></div>
+      </div>
+    </div>
+    <button class="nav-btn" onclick="toggleLang()">FR / AR</button>
+    <button class="nav-btn" id="btnTheme" onclick="toggleTheme()">☀</button>
+    <button class="nav-btn" id="btnSound" onclick="toggleSound()" title="Son">🔊</button>
+    <button class="nav-btn" id="btnKiosk" onclick="toggleKiosk()" title="Plein ecran">⛶</button>
+    <a href="/logout" class="nav-btn danger" data-i18n="logout">Deconnexion</a>
+  </div>
+</nav>
+
+<div class="main-content">
+  <h1 class="page-title" id="pageTitle">Restaurant</h1>
+  <div class="page-divider"></div>
+
+  <div class="verify-card">
+    <div class="verify-label" data-i18n="room_number">Numero de chambre</div>
+    <input class="room-input" type="text" id="roomInput" placeholder="101" autofocus>
+    <div class="btn-row">
+      <button class="btn-verify" onclick="doVerify()" data-i18n="verify">Verifier</button>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn-use btn-lunch" onclick="useCredit('lunch')" data-i18n="use_lunch">Utiliser Dejeuner</button>
+      <button class="btn-use btn-dinner" onclick="useCredit('dinner')" data-i18n="use_dinner">Utiliser Diner</button>
+    </div>
+  </div>
+
+  <div class="result-card" id="resultCard"></div>
+
+  <div class="info-row">
+    <div class="info-card">
+      <div class="info-card-title">📊 <span data-i18n="verifications_today">Verifications aujourd'hui</span></div>
+      <div class="counter-big" id="todayCount">0</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">📋 <span data-i18n="recent_verifications">Dernieres verifications</span></div>
+      <ul class="history-list" id="historyList"></ul>
+      <div class="empty-text" id="emptyHistory" data-i18n="no_verifications">Aucune verification</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer" data-i18n="footer">Systeme de Gestion Hoteliere -- Reseau Local v2.0</div>
+
+<script>
+const SERVICE_KEY='restaurant';
+const TR={
+  fr:{notifications:'Notifications',logout:'Deconnexion',room_number:'Numero de chambre',verify:'Verifier',use_lunch:'Utiliser Dejeuner',use_dinner:'Utiliser Diner',verifications_today:"Verifications aujourd'hui",recent_verifications:'Dernieres verifications',no_verifications:'Aucune verification',footer:'Systeme de Gestion Hoteliere -- Reseau Local v2.0',allowed:'Accorde',denied:'Refuse',access_granted:'Acces Accorde',access_denied:'Acces Refuse',room:'Chambre',no_notifications:'Aucune notification',room_not_found:'Chambre non trouvee',lunch_granted:'Dejeuner Accorde',dinner_granted:'Diner Accorde',lunch_denied:'Dejeuner Refuse',dinner_denied:'Diner Refuse',lunch_used:'Dejeuner utilise',dinner_used:'Diner utilise',has_lunch:'Dejeuner inclus',has_dinner:'Diner inclus',no_lunch:'Dejeuner non inclus',no_dinner:'Diner non inclus'},
+  ar:{notifications:'إشعارات',logout:'تسجيل الخروج',room_number:'رقم الغرفة',verify:'تحقق',use_lunch:'استخدام الغداء',use_dinner:'استخدام العشاء',verifications_today:'التحققات اليوم',recent_verifications:'آخر التحققات',no_verifications:'لا توجد تحققات',footer:'نظام إدارة الفندق -- الشبكة المحلية v2.0',allowed:'مسموح',denied:'مرفوض',access_granted:'تم السماح بالدخول',access_denied:'تم رفض الدخول',room:'الغرفة',no_notifications:'لا توجد إشعارات',room_not_found:'الغرفة غير موجودة',lunch_granted:'تم السماح بالغداء',dinner_granted:'تم السماح بالعشاء',lunch_denied:'تم رفض الغداء',dinner_denied:'تم رفض العشاء',lunch_used:'تم استخدام الغداء',dinner_used:'تم استخدام العشاء',has_lunch:'الغداء مشمول',has_dinner:'العشاء مشمول',no_lunch:'الغداء غير مشمول',no_dinner:'العشاء غير مشمول'}
+};
+let lang=localStorage.getItem('lang')||'fr';
+let theme=localStorage.getItem('theme')||'dark';
+let serviceName='Restaurant';let hotelName='Hotel';let bellCount=0;let toastStack=[];
+const t=k=>(TR[lang]&&TR[lang][k])||k;
+
+function updateClock(){const now=new Date();const h=String(now.getHours()).padStart(2,'0');const m=String(now.getMinutes()).padStart(2,'0');const s=String(now.getSeconds()).padStart(2,'0');document.getElementById('navClock').textContent=h+':'+m+':'+s;}
+setInterval(updateClock,1000);updateClock();
+
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(TR[lang]&&TR[lang][k])el.textContent=TR[lang][k];});}
+function applyTheme(){document.body.classList.toggle('light-mode',theme==='light');document.getElementById('btnTheme').textContent=theme==='light'?'🌙':'☀';}
+function toggleLang(){lang=lang==='fr'?'ar':'fr';localStorage.setItem('lang',lang);applyLang();renderHistory();}
+function toggleTheme(){theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);applyTheme();}
+
+async function api(url,opts){const r=await fetch(url,{credentials:'include',...opts});if(r.status===401){window.location.href='/login';return null;}return r.json();}
+async function apiPost(url,body){
+  try{
+    return await api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }catch(e){
+    enqueueOffline(url,body);
+    return {_offline:true,error:'Requete mise en file d\'attente (hors ligne)'};
+  }
+}
+
+async function loadStats(){
+  const d=await api('/api/stats');if(!d)return;
+  if(d.hotel_name){hotelName=d.hotel_name;document.getElementById('navHotelName').textContent=hotelName;document.title=serviceName+' -- '+hotelName;}
+  if(d.service_names&&d.service_names[SERVICE_KEY]){serviceName=d.service_names[SERVICE_KEY];document.getElementById('pageTitle').textContent=serviceName;}
+  document.getElementById('todayCount').textContent=(d.service_counts&&d.service_counts[SERVICE_KEY])||0;
+}
+
+async function doVerify(){
+  const room=document.getElementById('roomInput').value.trim();if(!room)return;
+  const d=await apiPost('/api/verify',{room_number:room,service_key:SERVICE_KEY});if(!d)return;
+  const card=document.getElementById('resultCard');
+  card.classList.remove('show','allowed','denied');void card.offsetWidth;
+  if(d.allowed){
+    let mealInfo='';
+    if(d.meal_lunch)mealInfo+=' | '+t('has_lunch');
+    if(d.meal_dinner)mealInfo+=' | '+t('has_dinner');
+    card.className='result-card allowed';
+    card.innerHTML=`<div class="result-icon">✓</div><div class="result-name">${d.guest_name}</div><div class="result-room">${t('room')} ${room}</div><div class="result-msg">${serviceName} -- ${t('access_granted')}${mealInfo}</div>`;
+  } else {
+    card.className='result-card denied';
+    card.innerHTML=`<div class="result-icon">✗</div><div class="result-name">${d.guest_name||t('room_not_found')}</div><div class="result-room">${t('room')} ${room}</div><div class="result-msg">${t('access_denied')}</div>`;
+  }
+  requestAnimationFrame(()=>card.classList.add('show'));
+  addHistory(room,d.guest_name||'?',d.allowed,'verify');
+  document.getElementById('roomInput').focus();loadStats();
+}
+
+async function useCredit(mealType){
+  const room=document.getElementById('roomInput').value.trim();if(!room)return;
+  const d=await apiPost('/api/consume-service',{room_number:room,service_key:SERVICE_KEY,meal_type:mealType});if(!d)return;
+  const card=document.getElementById('resultCard');
+  card.classList.remove('show','allowed','denied');void card.offsetWidth;
+  const mealLabel=mealType==='lunch'?t('use_lunch'):t('use_dinner');
+  if(d.success){
+    card.className='result-card allowed';
+    card.innerHTML=`<div class="result-icon">✓</div><div class="result-name">${d.guest_name}</div><div class="result-room">${t('room')} ${room}</div><div class="result-msg">${mealLabel} -- ${mealType==='lunch'?t('lunch_granted'):t('dinner_granted')}</div>`;
+    addHistory(room,d.guest_name||'?',true,mealType);
+  } else {
+    card.className='result-card denied';
+    card.innerHTML=`<div class="result-icon">✗</div><div class="result-name">${d.guest_name||t('room_not_found')}</div><div class="result-room">${t('room')} ${room}</div><div class="result-msg">${d.error||t('access_denied')}</div>`;
+    addHistory(room,'?',false,mealType);
+  }
+  requestAnimationFrame(()=>card.classList.add('show'));
+  document.getElementById('roomInput').focus();loadStats();
+}
+
+let autoSubmitTimer=null;
+const roomInput=document.getElementById('roomInput');
+roomInput.addEventListener('input',function(){
+  clearTimeout(autoSubmitTimer);
+  const val=this.value.trim();
+  if(val.length>=3&&/^\d+$/.test(val)){autoSubmitTimer=setTimeout(()=>doVerify(),500);}
+});
+roomInput.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(autoSubmitTimer);doVerify();}});
+
+function getHistory(){try{return JSON.parse(localStorage.getItem('hist_'+SERVICE_KEY)||'[]');}catch{return [];}}
+function addHistory(room,name,allowed,type){const h=getHistory();h.unshift({room,name,allowed,type:type||'verify',time:new Date().toLocaleTimeString()});if(h.length>10)h.length=10;localStorage.setItem('hist_'+SERVICE_KEY,JSON.stringify(h));renderHistory();}
+function renderHistory(){
+  const h=getHistory();const list=document.getElementById('historyList');const empty=document.getElementById('emptyHistory');
+  if(!h.length){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=h.map(i=>{
+    const typeLabel=i.type==='lunch'?' (L)':i.type==='dinner'?' (D)':'';
+    return `<li class="history-item"><span style="display:flex;align-items:center;gap:8px"><span class="h-room">${i.room}</span><span style="color:var(--text-secondary)">${i.name}${typeLabel}</span></span><span class="h-status ${i.allowed?'ok':'no'}">${i.allowed?t('allowed'):t('denied')}</span><span class="h-time">${i.time}</span></li>`;
+  }).join('');
+}
+
+let soundEnabled=localStorage.getItem('sound')!=='off';
+function toggleSound(){soundEnabled=!soundEnabled;localStorage.setItem('sound',soundEnabled?'on':'off');document.getElementById('btnSound').textContent=soundEnabled?'🔊':'🔇';}
+function playChime(){if(!soundEnabled)return;try{const ac=new(window.AudioContext||window.webkitAudioContext)();const o1=ac.createOscillator(),g1=ac.createGain();o1.connect(g1);g1.connect(ac.destination);o1.type='sine';o1.frequency.setValueAtTime(880,ac.currentTime);g1.gain.setValueAtTime(0.18,ac.currentTime);g1.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.3);o1.start(ac.currentTime);o1.stop(ac.currentTime+0.3);const o2=ac.createOscillator(),g2=ac.createGain();o2.connect(g2);g2.connect(ac.destination);o2.type='sine';o2.frequency.setValueAtTime(1100,ac.currentTime+0.15);g2.gain.setValueAtTime(0,ac.currentTime);g2.gain.setValueAtTime(0.18,ac.currentTime+0.15);g2.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.5);o2.start(ac.currentTime+0.15);o2.stop(ac.currentTime+0.5);}catch(e){}}
+
+function showNotifToast(data){const toast=document.createElement('div');toast.className='notif-toast';let top=70;toastStack.forEach(t=>{top+=t.offsetHeight+12;});toast.style.top=top+'px';toast.innerHTML=`<div class="nt-room">${data.room_number}</div><div class="nt-name">${data.guest_name}</div><div class="nt-msg">${data.message}</div><div class="nt-time">${data.timestamp}</div>`;document.body.appendChild(toast);toastStack.push(toast);requestAnimationFrame(()=>requestAnimationFrame(()=>toast.classList.add('visible')));setTimeout(()=>{toast.classList.remove('visible');setTimeout(()=>{toast.remove();toastStack=toastStack.filter(t2=>t2!==toast);repositionToasts();},500);},8000);}
+function repositionToasts(){let top=70;toastStack.forEach(t=>{t.style.top=top+'px';top+=t.offsetHeight+12;});}
+
+function updateBadge(){const b=document.getElementById('bellBadge');b.textContent=bellCount;b.classList.toggle('show',bellCount>0);}
+let bellOpen=false;
+function toggleBell(){bellOpen=!bellOpen;document.getElementById('bellDropdown').classList.toggle('open',bellOpen);if(bellOpen)loadBellNotifs();}
+async function loadBellNotifs(){
+  const d=await api('/api/notifications/'+SERVICE_KEY);if(!d)return;
+  const list=document.getElementById('bellList');
+  if(!d.length){list.innerHTML=`<div class="dd-empty">${t('no_notifications')}</div>`;return;}
+  list.innerHTML=d.map(n=>`<div class="dd-item"><div><span class="dd-room">${n.room_number}</span> -- ${n.guest_name}</div><div style="margin-top:3px;color:var(--text-secondary)">${n.message}</div><div class="dd-time">${n.timestamp}</div></div>`).join('');
+  const ids=d.map(n=>n.id);bellCount=0;updateBadge();apiPost('/api/notifications/mark-seen',{ids});
+}
+document.addEventListener('click',e=>{if(bellOpen&&!document.getElementById('bellWrap').contains(e.target)){bellOpen=false;document.getElementById('bellDropdown').classList.remove('open');}});
+
+let sseConnected=false;let pingOk=true;
+function connectSSE(){
+  const es=new EventSource('/api/stream/'+SERVICE_KEY);
+  es.onopen=function(){sseConnected=true;updateConnDot();};
+  es.onmessage=function(ev){try{const data=JSON.parse(ev.data);playChime();showNotifToast(data);bellCount++;updateBadge();}catch(e){}};
+  es.onerror=function(){sseConnected=false;updateConnDot();es.close();setTimeout(connectSSE,5000);};
+}
+function updateConnDot(){
+  const dot=document.getElementById('connDot');
+  const online=sseConnected&&pingOk;
+  dot.className='conn-dot '+(online?'online':'offline');
+  dot.title=online?'Connecte au serveur':'Deconnecte du serveur';
+  const badge=document.getElementById('offlineBadge');
+  if(badge){const q=getOfflineQueue();badge.textContent=q.length?'('+q.length+')':'';}
+}
+async function checkPing(){
+  try{const r=await fetch('/api/ping',{signal:AbortSignal.timeout(3000)});pingOk=r.ok;}
+  catch(e){pingOk=false;}
+  updateConnDot();
+}
+setInterval(checkPing,15000);
+
+// Kiosk mode
+function toggleKiosk(){if(!document.fullscreenElement){document.documentElement.requestFullscreen().catch(e=>{});}else{document.exitFullscreen();}}
+document.addEventListener('fullscreenchange',()=>{document.getElementById('btnKiosk').textContent=document.fullscreenElement?'\u2715':'\u26F6';});
+
+// Offline queue
+const OFFLINE_QUEUE_KEY='offlineQueue_'+SERVICE_KEY;
+function getOfflineQueue(){try{return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY)||'[]');}catch{return [];}}
+function saveOfflineQueue(q){localStorage.setItem(OFFLINE_QUEUE_KEY,JSON.stringify(q));}
+function enqueueOffline(url,body){const q=getOfflineQueue();q.push({url,body,timestamp:new Date().toISOString()});saveOfflineQueue(q);updateConnDot();}
+async function processOfflineQueue(){if(!pingOk)return;const q=getOfflineQueue();if(!q.length)return;const remaining=[];for(const item of q){try{const r=await fetch(item.url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(item.body)});if(r.status===401){window.location.href='/login';return;}}catch(e){remaining.push(item);break;}}saveOfflineQueue(remaining);updateConnDot();}
+setInterval(processOfflineQueue,10000);
+
+// Sticky last result
+function persistResult(type,room,name,msg){localStorage.setItem('lastResult_'+SERVICE_KEY,JSON.stringify({type,room,name,msg}));}
+function restoreLastResult(){const saved=localStorage.getItem('lastResult_'+SERVICE_KEY);if(!saved)return;try{const r=JSON.parse(saved);const card=document.getElementById('resultCard');card.className='result-card '+r.type;card.innerHTML='<div class="result-icon">'+(r.type==='allowed'?'\u2713':'\u2717')+'</div><div class="result-name">'+r.name+'</div><div class="result-room">'+t('room')+' '+r.room+'</div><div class="result-msg">'+r.msg+'</div>';card.classList.add('show');}catch(e){}}
+
+// Init
+document.getElementById('btnSound').textContent=soundEnabled?'\uD83D\uDD0A':'\uD83D\uDD07';
+applyLang();applyTheme();loadStats();renderHistory();connectSSE();restoreLastResult();checkPing();setInterval(loadStats,30000);
+</script>
+</body>
+</html>

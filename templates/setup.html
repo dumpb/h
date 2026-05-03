@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configuration initiale</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏨</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-base:#090B11;--bg-surface:#0F1219;--bg-card:#161B27;--bg-elevated:#1E2535;
+  --bg-input:#111622;
+  --gold:#C5973A;--gold-bright:#E2B557;
+  --gold-ghost:rgba(197,151,58,0.08);--gold-border:rgba(197,151,58,0.22);--gold-glow:rgba(197,151,58,0.15);
+  --text-primary:#EEE8DF;--text-secondary:#9AA3B2;--text-muted:#58627A;--text-invert:#0A0C12;
+  --success:#3DAB80;--danger:#D95F5F;
+  --border:rgba(255,255,255,0.07);--border-md:rgba(255,255,255,0.11);
+  --font-display:'Cormorant Garamond',Georgia,serif;--font-ui:'Outfit',system-ui,sans-serif;--font-mono:'DM Mono',monospace;
+  --radius-md:8px;--radius-lg:12px;--radius-xl:16px;
+}
+.light-mode{
+  --bg-base:#F5F0E8;--bg-surface:#FFFFFF;--bg-card:#FFFFFF;--bg-elevated:#EDE8DF;
+  --bg-input:#FAF8F5;
+  --text-primary:#1A1F2E;--text-secondary:#4A5568;--text-muted:#7A8499;
+  --border:rgba(0,0,0,0.07);--border-md:rgba(0,0,0,0.11);
+}
+html{height:100%}
+body{min-height:100%;font-family:var(--font-ui);font-size:14px;background:var(--bg-base);color:var(--text-primary);display:flex;align-items:center;justify-content:center;transition:background .3s,color .3s}
+.setup-card{background:var(--bg-card);border:1px solid var(--border-md);border-radius:var(--radius-xl);padding:40px 44px;width:100%;max-width:500px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.setup-logo{font-family:var(--font-display);font-size:28px;font-weight:600;color:var(--gold-bright);text-align:center;margin-bottom:6px;letter-spacing:0.05em}
+.setup-sub{text-align:center;color:var(--text-muted);font-size:13px;margin-bottom:28px}
+.step-num{font-family:var(--font-mono);font-size:11px;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px}
+.form-label{font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:6px;display:block;letter-spacing:0.04em}
+.form-control{width:100%;padding:12px 14px;background:var(--bg-input);border:1px solid var(--border-md);border-radius:var(--radius-md);color:var(--text-primary);font-size:14px;font-family:var(--font-ui);outline:none;transition:border-color .15s}
+.form-control:focus{border-color:var(--gold)}
+.form-group{margin-bottom:18px}
+.form-hint{font-size:11px;color:var(--text-muted);margin-top:4px}
+.btn-submit{width:100%;padding:14px;background:var(--gold);color:var(--text-invert);border:none;border-radius:var(--radius-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-ui);letter-spacing:0.06em;transition:background .15s,transform .15s}
+.btn-submit:hover{background:var(--gold-bright);transform:translateY(-1px)}
+.btn-submit:active{transform:translateY(0)}
+.msg{text-align:center;font-size:13px;margin-top:14px;padding:8px;border-radius:var(--radius-md)}
+.msg.error{background:rgba(217,95,95,0.1);color:var(--danger)}
+.msg.success{background:rgba(61,171,128,0.1);color:var(--success)}
+.toggle-row{display:flex;justify-content:center;gap:8px;margin-bottom:20px}
+.toggle-btn{background:var(--bg-elevated);border:1px solid var(--border-md);color:var(--text-muted);padding:4px 12px;border-radius:var(--radius-md);cursor:pointer;font-size:11px;font-family:var(--font-ui)}
+.toggle-btn:hover{color:var(--gold-bright);border-color:var(--gold-border)}
+.divider{height:1px;background:var(--border);margin:20px 0}
+</style>
+</head>
+<body>
+
+<div class="setup-card">
+  <div class="setup-logo">&#9733; Configuration Initiale</div>
+  <div class="setup-sub" id="subtitle">Bienvenue! Configurez votre systeme hotelier.</div>
+  <div class="toggle-row">
+    <button class="toggle-btn" onclick="toggleLang()">FR / AR</button>
+    <button class="toggle-btn" id="btnTheme" onclick="toggleTheme()">&#9728;</button>
+  </div>
+
+  <div class="form-group">
+    <div class="step-num">1. Hotel</div>
+    <label class="form-label" id="lblHotel">Nom de l'hotel</label>
+    <input class="form-control" type="text" id="hotelName" value="Hotel" placeholder="Hotel">
+  </div>
+
+  <div class="form-group">
+    <div class="step-num">2. Serveur</div>
+    <label class="form-label" id="lblPort">Port du serveur</label>
+    <input class="form-control" type="number" id="port" value="5000" min="1" max="65535">
+    <div class="form-hint" id="hintPort">Port par defaut: 5000. Les terminaux se connecteront sur ce port.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="form-group">
+    <div class="step-num">3. Securite</div>
+    <label class="form-label" id="lblPwd">Mot de passe administrateur</label>
+    <input class="form-control" type="password" id="password" placeholder="Minimum 4 caracteres">
+  </div>
+  <div class="form-group">
+    <label class="form-label" id="lblPwd2">Confirmer le mot de passe</label>
+    <input class="form-control" type="password" id="password2" placeholder="Confirmer">
+  </div>
+
+  <button class="btn-submit" onclick="doSetup()" id="btnSetup">Terminer la configuration</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<script>
+let lang='fr',theme=localStorage.getItem('theme')||'dark';
+const TR={
+  fr:{subtitle:'Bienvenue! Configurez votre systeme hotelier.',lblHotel:"Nom de l'hotel",lblPort:'Port du serveur',hintPort:'Port par defaut: 5000. Les terminaux se connecteront sur ce port.',lblPwd:'Mot de passe administrateur',lblPwd2:'Confirmer le mot de passe',btnSetup:'Terminer la configuration',errMatch:'Les mots de passe ne correspondent pas',errShort:'Le mot de passe doit contenir au moins 4 caracteres',success:'Configuration terminee! Redirection...'},
+  ar:{subtitle:'مرحبا! قم بإعداد نظام الفندق.',lblHotel:'اسم الفندق',lblPort:'منفذ الخادم',hintPort:'المنفذ الافتراضي: 5000. ستتصل المحطات على هذا المنفذ.',lblPwd:'كلمة مرور المسؤول',lblPwd2:'تأكيد كلمة المرور',btnSetup:'إنهاء الإعداد',errMatch:'كلمات المرور غير متطابقة',errShort:'يجب أن تحتوي كلمة المرور على 4 أحرف على الأقل',success:'تم الإعداد! جاري التحويل...'}
+};
+const t=k=>(TR[lang]&&TR[lang][k])||k;
+
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  ['subtitle','lblHotel','lblPort','hintPort','lblPwd','lblPwd2','btnSetup'].forEach(id=>{
+    const el=document.getElementById(id);if(el&&TR[lang]&&TR[lang][id])el.textContent=TR[lang][id];
+  });
+}
+function applyTheme(){document.body.classList.toggle('light-mode',theme==='light');document.getElementById('btnTheme').textContent=theme==='light'?'🌙':'☀';}
+function toggleLang(){lang=lang==='fr'?'ar':'fr';applyLang();}
+function toggleTheme(){theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);applyTheme();}
+
+function showMsg(text,type){const m=document.getElementById('msg');m.textContent=text;m.className='msg '+type;}
+
+async function doSetup(){
+  const hotelName=document.getElementById('hotelName').value.trim();
+  const port=parseInt(document.getElementById('port').value)||5000;
+  const pw1=document.getElementById('password').value;
+  const pw2=document.getElementById('password2').value;
+
+  if(pw1&&pw1!==pw2){showMsg(t('errMatch'),'error');return;}
+  if(pw1&&pw1.length<4){showMsg(t('errShort'),'error');return;}
+
+  try{
+    const r=await fetch('/api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hotel_name:hotelName,port:port,password:pw1||null})});
+    const d=await r.json();
+    if(d.success){showMsg(t('success'),'success');setTimeout(()=>{window.location.href='/login';},1500);}
+    else{showMsg(d.error||'Erreur','error');}
+  }catch(e){showMsg('Erreur de connexion','error');}
+}
+
+applyLang();applyTheme();
+document.getElementById('password2').addEventListener('keydown',e=>{if(e.key==='Enter')doSetup();});
+</script>
+</body>
+</html>

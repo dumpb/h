@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réception — Hôtel</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏨</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a1628;--bg2:#111d32;--card:#0f1e35;--border:#1a2d4a;
+  --text:#fff;--text2:#a0aec0;--gold:#c9a84c;--gold-hover:#b8943f;
+  --success:#27ae60;--danger:#e74c3c;--info:#3498db;
+}
+.light-mode{
+  --bg:#f4f1ec;--bg2:#ede8e0;--card:#fff;--border:#d4cfc7;
+  --text:#0a1628;--text2:#4a5568;
+}
+html{height:100%}
+body{min-height:100%;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s;display:flex;flex-direction:column}
+
+/* ---- NAVBAR ---- */
+.navbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;transition:background .3s}
+.nav-left{display:flex;align-items:center;gap:12px}
+.nav-left .logo{font-size:22px;font-weight:700;color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.nav-btn{background:transparent;border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;transition:all .2s;white-space:nowrap}
+.nav-btn:hover{border-color:var(--gold);color:var(--gold)}
+.nav-btn.gold{background:var(--gold);color:#0a1628;border-color:var(--gold)}
+.nav-btn.gold:hover{background:var(--gold-hover)}
+.nav-btn.danger{border-color:var(--danger);color:var(--danger)}
+.nav-btn.danger:hover{background:var(--danger);color:#fff}
+
+/* ---- STATS BAR ---- */
+.stats-bar{display:flex;gap:16px;padding:16px 24px;flex-wrap:wrap}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 24px;flex:1;min-width:160px;text-align:center;transition:background .3s,border-color .3s}
+.stat-card .stat-value{font-size:28px;font-weight:700;color:var(--gold)}
+.stat-card .stat-label{font-size:12px;color:var(--text2);margin-top:4px}
+
+/* ---- MAIN LAYOUT ---- */
+.main{flex:1;display:grid;grid-template-columns:1fr 360px;gap:20px;padding:0 24px 24px;align-items:start}
+@media(max-width:1100px){.main{grid-template-columns:1fr}}
+
+/* ---- CARDS ---- */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;transition:background .3s,border-color .3s}
+.card-title{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title .icon{color:var(--gold)}
+
+/* ---- FORM ---- */
+.form-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.form-group{flex:1;min-width:140px}
+.form-group.full{flex-basis:100%}
+.form-group label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:4px}
+.form-group input,.form-group textarea{width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit;transition:border-color .2s}
+.form-group input:focus,.form-group textarea:focus{outline:none;border-color:var(--gold)}
+.form-group textarea{resize:vertical;min-height:50px}
+.checkbox-row{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}
+.checkbox-row label{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;color:var(--text)}
+.checkbox-row input[type="checkbox"]{accent-color:var(--gold);width:18px;height:18px}
+.btn-submit{width:100%;padding:12px;background:var(--gold);color:#0a1628;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s}
+.btn-submit:hover{background:var(--gold-hover)}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---- GUEST TABLE ---- */
+.guest-table{width:100%;border-collapse:collapse;margin-top:8px}
+.guest-table th{text-align:left;padding:10px 12px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border);font-weight:500}
+.guest-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.guest-table tr:hover td{background:rgba(201,168,76,.04)}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500;margin:1px 2px}
+.badge-gold{background:rgba(201,168,76,.15);color:var(--gold)}
+.badge-teal{background:rgba(26,74,92,.25);color:#4ecdc4}
+.badge-wine{background:rgba(74,26,44,.25);color:#e07a9a}
+.action-btn{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s;margin:0 2px}
+.action-btn:hover{border-color:var(--gold);color:var(--gold)}
+.action-btn.departure{border-color:var(--danger);color:var(--danger)}
+.action-btn.departure:hover{background:var(--danger);color:#fff}
+
+/* ---- LOG PANEL ---- */
+.log-list{list-style:none;max-height:500px;overflow-y:auto}
+.log-item{padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.log-item .log-action{font-weight:500}
+.log-item .log-time{color:var(--text2);font-size:11px;margin-top:2px}
+.log-item .log-room{color:var(--gold);font-weight:600}
+
+/* ---- MODAL ---- */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+.modal-overlay.active{display:flex;opacity:1}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:90%;max-width:560px;max-height:85vh;overflow-y:auto;transform:scale(.95);transition:transform .3s}
+.modal-overlay.active .modal{transform:scale(1)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-header h2{font-size:18px;font-weight:600;color:var(--gold)}
+.modal-close{background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer;padding:4px 8px}
+.modal-close:hover{color:var(--text)}
+
+/* ---- SETTINGS TABS ---- */
+.tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab-btn{padding:10px 20px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text2);font-size:14px;cursor:pointer;font-family:inherit;transition:all .2s}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.settings-group{margin-bottom:16px}
+.settings-group label{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:4px}
+.settings-group input{width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit;transition:border-color .2s}
+.settings-group input:focus{outline:none;border-color:var(--gold)}
+.msg{padding:10px 14px;border-radius:8px;font-size:13px;margin-top:12px;display:none}
+.msg.success{display:block;background:rgba(39,174,96,.15);border:1px solid var(--success);color:var(--success)}
+.msg.error{display:block;background:rgba(231,76,60,.15);border:1px solid var(--danger);color:var(--danger)}
+
+/* ---- CHECKOUT MODAL ---- */
+.summary-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.summary-row .label{color:var(--text2)}
+.summary-services{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0}
+.summary-logs{max-height:200px;overflow-y:auto;margin:12px 0}
+.summary-logs .log-entry{padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+.btn-row{display:flex;gap:10px;margin-top:16px}
+.btn-row .btn{flex:1;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s}
+.btn-confirm{background:var(--danger);color:#fff}
+.btn-confirm:hover{background:#c0392b}
+.btn-cancel{background:var(--border);color:var(--text)}
+.btn-cancel:hover{background:var(--text2);color:var(--bg)}
+
+/* ---- EMPTY ---- */
+.empty{text-align:center;padding:32px;color:var(--text2);font-size:14px}
+
+/* ---- FOOTER ---- */
+.footer{text-align:center;padding:16px;color:var(--text2);font-size:12px;border-top:1px solid var(--border);margin-top:auto}
+
+/* ---- RTL ---- */
+[dir="rtl"] .guest-table th{text-align:right}
+[dir="rtl"] .nav-right{flex-direction:row-reverse}
+[dir="rtl"] .form-group label{text-align:right}
+[dir="rtl"] .settings-group label{text-align:right}
+
+/* ---- TOAST ---- */
+.toast{position:fixed;top:70px;right:24px;background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:12px 20px;font-size:14px;z-index:300;transform:translateX(110%);transition:transform .4s ease;max-width:340px}
+.toast.show{transform:translateX(0)}
+[dir="rtl"] .toast{right:auto;left:24px;transform:translateX(-110%)}
+[dir="rtl"] .toast.show{transform:translateX(0)}
+
+/* ---- SCROLLBAR ---- */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text2)}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <span class="logo" id="navHotelName">Hôtel</span>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn" id="btnLang" onclick="toggleLang()">FR / AR</button>
+    <button class="nav-btn" id="btnTheme" onclick="toggleTheme()">☀</button>
+    <button class="nav-btn gold" id="btnSettings" onclick="openSettings()" data-i18n="settings">Paramètres</button>
+    <a href="/logout" class="nav-btn danger" data-i18n="logout">Déconnexion</a>
+  </div>
+</nav>
+
+<!-- STATS BAR -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat-card"><div class="stat-value" id="statRooms">0</div><div class="stat-label" data-i18n="occupied_rooms">Chambres occupées</div></div>
+  <div class="stat-card"><div class="stat-value" id="statRestaurant">0</div><div class="stat-label" id="lblRestaurant">Restaurant</div></div>
+  <div class="stat-card"><div class="stat-value" id="statSteam">0</div><div class="stat-label" id="lblSteam">Hammam</div></div>
+  <div class="stat-card"><div class="stat-value" id="statCafe">0</div><div class="stat-label" id="lblCafe">Café</div></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="left-col">
+    <!-- CHECK-IN FORM -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title"><span class="icon">📋</span><span data-i18n="checkin_title">Enregistrement</span></div>
+      <form id="checkinForm" onsubmit="doCheckin(event)">
+        <div class="form-row">
+          <div class="form-group"><label data-i18n="room_number">N° Chambre</label><input type="text" id="ciRoom" required></div>
+          <div class="form-group"><label data-i18n="guest_name">Nom du client</label><input type="text" id="ciName" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label data-i18n="check_in_date">Date d'arrivée</label><input type="date" id="ciIn" required></div>
+          <div class="form-group"><label data-i18n="check_out_date">Date de départ</label><input type="date" id="ciOut" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full"><label data-i18n="notes">Notes</label><textarea id="ciNotes" rows="2"></textarea></div>
+        </div>
+        <div class="card-title" style="margin-bottom:8px"><span class="icon">💳</span><span data-i18n="paid_services">Services payés</span></div>
+        <div class="checkbox-row" id="serviceCheckboxes">
+          <label><input type="checkbox" value="restaurant"><span id="chkRestaurant">Restaurant</span></label>
+          <label><input type="checkbox" value="steam_bath"><span id="chkSteam">Hammam</span></label>
+          <label><input type="checkbox" value="cafe"><span id="chkCafe">Café</span></label>
+        </div>
+        <button type="submit" class="btn-submit" id="btnCheckin" data-i18n="register">Enregistrer</button>
+      </form>
+    </div>
+
+    <!-- GUEST TABLE -->
+    <div class="card">
+      <div class="card-title"><span class="icon">👥</span><span data-i18n="guest_list">Liste des clients</span></div>
+      <div id="guestTableWrap">
+        <table class="guest-table">
+          <thead><tr>
+            <th data-i18n="room">Chambre</th>
+            <th data-i18n="name">Nom</th>
+            <th data-i18n="services">Services</th>
+            <th data-i18n="checkout_date">Départ</th>
+            <th data-i18n="actions">Actions</th>
+          </tr></thead>
+          <tbody id="guestBody"></tbody>
+        </table>
+        <div class="empty" id="emptyGuests" data-i18n="no_guests">Aucun client enregistré</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY LOG -->
+  <div class="right-col">
+    <div class="card" style="position:sticky;top:76px">
+      <div class="card-title"><span class="icon">📊</span><span data-i18n="recent_activity">Activité récente</span></div>
+      <ul class="log-list" id="logList"></ul>
+      <div class="empty" id="emptyLogs" data-i18n="no_activity">Aucune activité</div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 data-i18n="settings">Paramètres</h2>
+      <button class="modal-close" onclick="closeSettings()">&times;</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('general',this)" data-i18n="tab_general">Général</button>
+      <button class="tab-btn" onclick="switchTab('services',this)" data-i18n="tab_services">Services</button>
+      <button class="tab-btn" onclick="switchTab('security',this)" data-i18n="tab_security">Sécurité</button>
+    </div>
+    <!-- Tab: General -->
+    <div class="tab-content active" id="tab-general">
+      <div class="settings-group">
+        <label data-i18n="hotel_name_label">Nom de l'hôtel</label>
+        <input type="text" id="setHotelName">
+      </div>
+      <button class="btn-submit" onclick="saveGeneral()" data-i18n="save">Enregistrer</button>
+      <div class="msg" id="msgGeneral"></div>
+    </div>
+    <!-- Tab: Services -->
+    <div class="tab-content" id="tab-services">
+      <div class="settings-group">
+        <label data-i18n="restaurant_name_label">Nom du Restaurant</label>
+        <input type="text" id="setRestaurant">
+      </div>
+      <div class="settings-group">
+        <label data-i18n="steam_name_label">Nom du Hammam</label>
+        <input type="text" id="setSteam">
+      </div>
+      <div class="settings-group">
+        <label data-i18n="cafe_name_label">Nom du Café</label>
+        <input type="text" id="setCafe">
+      </div>
+      <button class="btn-submit" onclick="saveServices()" data-i18n="save">Enregistrer</button>
+      <div class="msg" id="msgServices"></div>
+    </div>
+    <!-- Tab: Security -->
+    <div class="tab-content" id="tab-security">
+      <div class="settings-group">
+        <label data-i18n="current_password">Mot de passe actuel</label>
+        <input type="password" id="setCurrPw">
+      </div>
+      <div class="settings-group">
+        <label data-i18n="new_password">Nouveau mot de passe</label>
+        <input type="password" id="setNewPw">
+      </div>
+      <div class="settings-group">
+        <label data-i18n="confirm_password">Confirmer le mot de passe</label>
+        <input type="password" id="setConfPw">
+      </div>
+      <button class="btn-submit" onclick="savePassword()" data-i18n="save">Enregistrer</button>
+      <div class="msg" id="msgSecurity"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="checkoutTitle" data-i18n="checkout_confirm">Confirmation de départ</h2>
+      <button class="modal-close" onclick="closeCheckout()">&times;</button>
+    </div>
+    <div id="checkoutBody"></div>
+    <div class="btn-row" id="checkoutActions" style="display:none">
+      <button class="btn btn-cancel" onclick="closeCheckout()" data-i18n="cancel">Annuler</button>
+      <button class="btn btn-confirm" id="btnConfirmCheckout" data-i18n="confirm_checkout">Confirmer le départ</button>
+    </div>
+  </div>
+</div>
+
+<!-- GUEST DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 data-i18n="guest_details">Détails du client</h2>
+      <button class="modal-close" onclick="closeDetail()">&times;</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<div class="footer" data-i18n="footer">Système de Gestion Hôtelière — Réseau Local v1.0</div>
+
+<script>
+/* =========================================================================
+   TRANSLATIONS
+   ========================================================================= */
+const TR={
+  fr:{
+    settings:'Paramètres', logout:'Déconnexion', occupied_rooms:'Chambres occupées',
+    checkin_title:'Enregistrement', room_number:'N° Chambre', guest_name:'Nom du client',
+    check_in_date:"Date d'arrivée", check_out_date:'Date de départ', notes:'Notes',
+    paid_services:'Services payés', register:'Enregistrer', guest_list:'Liste des clients',
+    room:'Chambre', name:'Nom', services:'Services', checkout_date:'Départ', actions:'Actions',
+    no_guests:'Aucun client enregistré', recent_activity:'Activité récente', no_activity:'Aucune activité',
+    tab_general:'Général', tab_services:'Services', tab_security:'Sécurité',
+    hotel_name_label:"Nom de l'hôtel", restaurant_name_label:'Nom du Restaurant',
+    steam_name_label:'Nom du Hammam', cafe_name_label:'Nom du Café',
+    current_password:'Mot de passe actuel', new_password:'Nouveau mot de passe',
+    confirm_password:'Confirmer le mot de passe', save:'Enregistrer',
+    checkout_confirm:'Confirmation de départ', cancel:'Annuler',
+    confirm_checkout:'Confirmer le départ', guest_details:'Détails du client',
+    footer:'Système de Gestion Hôtelière — Réseau Local v1.0',
+    view:'Voir', departure:'Départ',
+    success_checkin:'Client enregistré avec succès',
+    success_checkout:'Départ effectué avec succès',
+    success_config:'Configuration sauvegardée',
+    success_password:'Mot de passe modifié avec succès',
+    guest_name_label:'Nom', room_label:'Chambre', checkin_label:"Arrivée",
+    checkout_label:'Départ', notes_label:'Notes', services_label:'Services',
+    logs_label:'Historique des vérifications',
+    verifications_today:"Vérifications aujourd'hui",
+    arrival:'Arrivée', dep:'Départ'
+  },
+  ar:{
+    settings:'الإعدادات', logout:'تسجيل الخروج', occupied_rooms:'الغرف المشغولة',
+    checkin_title:'تسجيل الوصول', room_number:'رقم الغرفة', guest_name:'اسم الضيف',
+    check_in_date:'تاريخ الوصول', check_out_date:'تاريخ المغادرة', notes:'ملاحظات',
+    paid_services:'الخدمات المدفوعة', register:'تسجيل', guest_list:'قائمة الضيوف',
+    room:'الغرفة', name:'الاسم', services:'الخدمات', checkout_date:'المغادرة', actions:'إجراءات',
+    no_guests:'لا يوجد ضيوف مسجلين', recent_activity:'النشاط الأخير', no_activity:'لا يوجد نشاط',
+    tab_general:'عام', tab_services:'الخدمات', tab_security:'الأمان',
+    hotel_name_label:'اسم الفندق', restaurant_name_label:'اسم المطعم',
+    steam_name_label:'اسم الحمام', cafe_name_label:'اسم المقهى',
+    current_password:'كلمة المرور الحالية', new_password:'كلمة المرور الجديدة',
+    confirm_password:'تأكيد كلمة المرور', save:'حفظ',
+    checkout_confirm:'تأكيد المغادرة', cancel:'إلغاء',
+    confirm_checkout:'تأكيد المغادرة', guest_details:'تفاصيل الضيف',
+    footer:'نظام إدارة الفندق — الشبكة المحلية v1.0',
+    view:'عرض', departure:'مغادرة',
+    success_checkin:'تم تسجيل الضيف بنجاح',
+    success_checkout:'تمت المغادرة بنجاح',
+    success_config:'تم حفظ الإعدادات',
+    success_password:'تم تغيير كلمة المرور بنجاح',
+    guest_name_label:'الاسم', room_label:'الغرفة', checkin_label:'الوصول',
+    checkout_label:'المغادرة', notes_label:'ملاحظات', services_label:'الخدمات',
+    logs_label:'سجل التحققات',
+    verifications_today:'التحققات اليوم',
+    arrival:'وصول', dep:'مغادرة'
+  }
+};
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+let lang = localStorage.getItem('lang') || 'fr';
+let theme = localStorage.getItem('theme') || 'dark';
+let serviceNames = {restaurant:'Restaurant', steam_bath:'Hammam', cafe:'Café'};
+let hotelName = 'Hôtel';
+let checkoutRoom = null;
+
+const t = k => (TR[lang] && TR[lang][k]) || k;
+
+/* =========================================================================
+   LANGUAGE / THEME
+   ========================================================================= */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (TR[lang] && TR[lang][k]) el.textContent = TR[lang][k];
+  });
+}
+function applyTheme() {
+  document.body.classList.toggle('light-mode', theme === 'light');
+  document.getElementById('btnTheme').textContent = theme === 'light' ? '🌙' : '☀';
+}
+function toggleLang() {
+  lang = lang === 'fr' ? 'ar' : 'fr';
+  localStorage.setItem('lang', lang);
+  applyLang();
+  refreshGuests();
+}
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', theme);
+  applyTheme();
+}
+
+/* =========================================================================
+   TOAST
+   ========================================================================= */
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+/* =========================================================================
+   API HELPERS
+   ========================================================================= */
+async function api(url, opts) {
+  const r = await fetch(url, {credentials:'include', ...opts});
+  if (r.status === 401) { window.location.href = '/login'; return null; }
+  return r.json();
+}
+async function apiPost(url, body) {
+  return api(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+}
+
+/* =========================================================================
+   LOAD CONFIG + STATS
+   ========================================================================= */
+async function loadConfig() {
+  const d = await api('/api/config');
+  if (!d) return;
+  hotelName = d.hotel_name || 'Hôtel';
+  serviceNames = d.services || serviceNames;
+  document.getElementById('navHotelName').textContent = hotelName;
+  document.title = 'Réception — ' + hotelName;
+  // Update checkbox labels
+  document.getElementById('chkRestaurant').textContent = serviceNames.restaurant || 'Restaurant';
+  document.getElementById('chkSteam').textContent = serviceNames.steam_bath || 'Hammam';
+  document.getElementById('chkCafe').textContent = serviceNames.cafe || 'Café';
+  // Update stat labels
+  document.getElementById('lblRestaurant').textContent = serviceNames.restaurant || 'Restaurant';
+  document.getElementById('lblSteam').textContent = serviceNames.steam_bath || 'Hammam';
+  document.getElementById('lblCafe').textContent = serviceNames.cafe || 'Café';
+  // Pre-fill settings
+  document.getElementById('setHotelName').value = hotelName;
+  document.getElementById('setRestaurant').value = serviceNames.restaurant || '';
+  document.getElementById('setSteam').value = serviceNames.steam_bath || '';
+  document.getElementById('setCafe').value = serviceNames.cafe || '';
+}
+async function loadStats() {
+  const d = await api('/api/stats');
+  if (!d) return;
+  document.getElementById('statRooms').textContent = d.occupied_rooms || 0;
+  document.getElementById('statRestaurant').textContent = (d.service_counts && d.service_counts.restaurant) || 0;
+  document.getElementById('statSteam').textContent = (d.service_counts && d.service_counts.steam_bath) || 0;
+  document.getElementById('statCafe').textContent = (d.service_counts && d.service_counts.cafe) || 0;
+  if (d.service_names) {
+    serviceNames = d.service_names;
+    document.getElementById('lblRestaurant').textContent = serviceNames.restaurant || 'Restaurant';
+    document.getElementById('lblSteam').textContent = serviceNames.steam_bath || 'Hammam';
+    document.getElementById('lblCafe').textContent = serviceNames.cafe || 'Café';
+    document.getElementById('chkRestaurant').textContent = serviceNames.restaurant || 'Restaurant';
+    document.getElementById('chkSteam').textContent = serviceNames.steam_bath || 'Hammam';
+    document.getElementById('chkCafe').textContent = serviceNames.cafe || 'Café';
+  }
+  if (d.hotel_name) {
+    hotelName = d.hotel_name;
+    document.getElementById('navHotelName').textContent = hotelName;
+  }
+}
+
+/* =========================================================================
+   GUESTS
+   ========================================================================= */
+async function refreshGuests() {
+  const guests = await api('/api/guests');
+  if (!guests) return;
+  const tbody = document.getElementById('guestBody');
+  const empty = document.getElementById('emptyGuests');
+  if (!guests.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  const badgeClass = {restaurant:'badge-gold', steam_bath:'badge-teal', cafe:'badge-wine'};
+  tbody.innerHTML = guests.map(g => {
+    const badges = g.services.map(s =>
+      `<span class="badge ${badgeClass[s.service_key]||'badge-gold'}">${s.service_name}</span>`
+    ).join('');
+    return `<tr>
+      <td style="font-weight:600;color:var(--gold)">${g.room_number}</td>
+      <td>${g.guest_name}</td>
+      <td>${badges || '—'}</td>
+      <td>${g.check_out_date}</td>
+      <td>
+        <button class="action-btn" onclick="viewGuest('${g.room_number}')">${t('view')}</button>
+        <button class="action-btn departure" onclick="startCheckout('${g.room_number}')">${t('departure')}</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* =========================================================================
+   CHECK-IN
+   ========================================================================= */
+async function doCheckin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnCheckin');
+  btn.disabled = true;
+  const services = [];
+  document.querySelectorAll('#serviceCheckboxes input:checked').forEach(c => services.push(c.value));
+  const body = {
+    room_number: document.getElementById('ciRoom').value.trim(),
+    guest_name: document.getElementById('ciName').value.trim(),
+    check_in_date: document.getElementById('ciIn').value,
+    check_out_date: document.getElementById('ciOut').value,
+    notes: document.getElementById('ciNotes').value.trim(),
+    services
+  };
+  const d = await apiPost('/api/checkin', body);
+  btn.disabled = false;
+  if (!d) return;
+  if (d.error) { showToast('⚠ ' + d.error); return; }
+  showToast('✓ ' + t('success_checkin'));
+  document.getElementById('checkinForm').reset();
+  // Set default dates again
+  document.getElementById('ciIn').value = new Date().toISOString().slice(0,10);
+  refreshGuests();
+  loadStats();
+  loadLogs();
+}
+
+/* =========================================================================
+   CHECKOUT
+   ========================================================================= */
+async function startCheckout(room) {
+  checkoutRoom = room;
+  const d = await api('/api/guest/' + room);
+  if (!d || d.error) return;
+  const body = document.getElementById('checkoutBody');
+  const svcBadges = d.services.map(s => `<span class="badge badge-gold">${s.service_name}</span>`).join(' ') || '—';
+  const logsHtml = d.logs.map(l =>
+    `<div class="log-entry"><span style="color:var(--gold)">${l.timestamp}</span> — ${l.service_name}: ${l.action}</div>`
+  ).join('');
+  body.innerHTML = `
+    <div class="summary-row"><span class="label">${t('room_label')}</span><span style="font-weight:700;color:var(--gold)">${d.room_number}</span></div>
+    <div class="summary-row"><span class="label">${t('guest_name_label')}</span><span>${d.guest_name}</span></div>
+    <div class="summary-row"><span class="label">${t('checkin_label')}</span><span>${d.check_in_date}</span></div>
+    <div class="summary-row"><span class="label">${t('checkout_label')}</span><span>${d.check_out_date}</span></div>
+    <div class="summary-row"><span class="label">${t('notes_label')}</span><span>${d.notes||'—'}</span></div>
+    <div class="summary-row"><span class="label">${t('services_label')}</span><div class="summary-services">${svcBadges}</div></div>
+    <div style="margin-top:12px;font-weight:600;color:var(--text2);font-size:13px">${t('logs_label')}</div>
+    <div class="summary-logs">${logsHtml || '<div style="color:var(--text2);font-size:13px">—</div>'}</div>
+  `;
+  document.getElementById('checkoutActions').style.display = 'flex';
+  document.getElementById('btnConfirmCheckout').onclick = () => confirmCheckout(room);
+  openModal('checkoutModal');
+}
+async function confirmCheckout(room) {
+  const d = await apiPost('/api/checkout', {room_number: room});
+  if (!d) return;
+  if (d.error) { showToast('⚠ ' + d.error); return; }
+  closeCheckout();
+  showToast('✓ ' + t('success_checkout'));
+  refreshGuests();
+  loadStats();
+  loadLogs();
+}
+function closeCheckout() { closeModal('checkoutModal'); }
+
+/* =========================================================================
+   GUEST DETAIL
+   ========================================================================= */
+async function viewGuest(room) {
+  const d = await api('/api/guest/' + room);
+  if (!d || d.error) return;
+  const body = document.getElementById('detailBody');
+  const svcBadges = d.services.map(s => `<span class="badge badge-gold">${s.service_name}</span>`).join(' ') || '—';
+  const logsHtml = d.logs.map(l =>
+    `<div class="log-entry"><span style="color:var(--gold)">${l.timestamp}</span> — ${l.service_name}: ${l.action}</div>`
+  ).join('');
+  body.innerHTML = `
+    <div class="summary-row"><span class="label">${t('room_label')}</span><span style="font-weight:700;color:var(--gold)">${d.room_number}</span></div>
+    <div class="summary-row"><span class="label">${t('guest_name_label')}</span><span>${d.guest_name}</span></div>
+    <div class="summary-row"><span class="label">${t('checkin_label')}</span><span>${d.check_in_date}</span></div>
+    <div class="summary-row"><span class="label">${t('checkout_label')}</span><span>${d.check_out_date}</span></div>
+    <div class="summary-row"><span class="label">${t('notes_label')}</span><span>${d.notes||'—'}</span></div>
+    <div class="summary-row"><span class="label">${t('services_label')}</span><div class="summary-services">${svcBadges}</div></div>
+    <div style="margin-top:12px;font-weight:600;color:var(--text2);font-size:13px">${t('logs_label')}</div>
+    <div class="summary-logs">${logsHtml || '<div style="color:var(--text2);font-size:13px">—</div>'}</div>
+  `;
+  openModal('detailModal');
+}
+function closeDetail() { closeModal('detailModal'); }
+
+/* =========================================================================
+   ACTIVITY LOG
+   ========================================================================= */
+async function loadLogs() {
+  const d = await api('/api/logs');
+  if (!d) return;
+  const list = document.getElementById('logList');
+  const empty = document.getElementById('emptyLogs');
+  const items = d.slice(0, 10);
+  if (!items.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.innerHTML = items.map(l => `
+    <li class="log-item">
+      <div><span class="log-room">${l.room_number}</span> — <span class="log-action">${l.action}</span></div>
+      <div>${l.service_name} ${l.notes ? '· '+l.notes : ''}</div>
+      <div class="log-time">${l.timestamp}</div>
+    </li>
+  `).join('');
+}
+
+/* =========================================================================
+   SETTINGS MODAL
+   ========================================================================= */
+function openSettings() {
+  loadConfig().then(() => openModal('settingsModal'));
+  clearMsgs();
+}
+function closeSettings() { closeModal('settingsModal'); }
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  clearMsgs();
+}
+function clearMsgs() {
+  ['msgGeneral','msgServices','msgSecurity'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'msg'; el.textContent = '';
+  });
+}
+function showMsg(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+
+async function saveGeneral() {
+  const d = await apiPost('/api/config', {hotel_name: document.getElementById('setHotelName').value.trim()});
+  if (!d) return;
+  if (d.error) { showMsg('msgGeneral', d.error, 'error'); return; }
+  showMsg('msgGeneral', t('success_config'), 'success');
+  loadConfig();
+}
+async function saveServices() {
+  const d = await apiPost('/api/config', {services: {
+    restaurant: document.getElementById('setRestaurant').value.trim(),
+    steam_bath: document.getElementById('setSteam').value.trim(),
+    cafe: document.getElementById('setCafe').value.trim()
+  }});
+  if (!d) return;
+  if (d.error) { showMsg('msgServices', d.error, 'error'); return; }
+  showMsg('msgServices', t('success_config'), 'success');
+  loadConfig();
+}
+async function savePassword() {
+  const d = await apiPost('/api/change-password', {
+    current_password: document.getElementById('setCurrPw').value,
+    new_password: document.getElementById('setNewPw').value,
+    confirm_password: document.getElementById('setConfPw').value
+  });
+  if (!d) return;
+  if (d.error) { showMsg('msgSecurity', d.error, 'error'); return; }
+  showMsg('msgSecurity', t('success_password'), 'success');
+  document.getElementById('setCurrPw').value = '';
+  document.getElementById('setNewPw').value = '';
+  document.getElementById('setConfPw').value = '';
+}
+
+/* =========================================================================
+   MODAL HELPERS
+   ========================================================================= */
+function openModal(id) {
+  const m = document.getElementById(id);
+  m.style.display = 'flex';
+  requestAnimationFrame(() => m.classList.add('active'));
+}
+function closeModal(id) {
+  const m = document.getElementById(id);
+  m.classList.remove('active');
+  setTimeout(() => m.style.display = 'none', 300);
+}
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+document.getElementById('ciIn').value = new Date().toISOString().slice(0,10);
+
+applyLang();
+applyTheme();
+loadConfig();
+loadStats();
+refreshGuests();
+loadLogs();
+
+// Polling
+setInterval(loadStats, 5000);
+setInterval(loadLogs, 5000);
+setInterval(refreshGuests, 10000);
+</script>
+</body>
+</html>

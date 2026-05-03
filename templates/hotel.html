@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reception -- Hotel</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏨</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg-base:#090B11;--bg-surface:#0F1219;--bg-card:#161B27;--bg-elevated:#1E2535;
+  --bg-hover:#252D40;--bg-input:#111622;
+  --gold-deep:#8A6520;--gold:#C5973A;--gold-bright:#E2B557;--gold-pale:#F0D899;
+  --gold-ghost:rgba(197,151,58,0.08);--gold-border:rgba(197,151,58,0.22);--gold-glow:rgba(197,151,58,0.15);
+  --text-primary:#EEE8DF;--text-secondary:#9AA3B2;--text-muted:#58627A;--text-gold:#C5973A;--text-invert:#0A0C12;
+  --success:#3DAB80;--success-bg:rgba(61,171,128,0.10);--success-border:rgba(61,171,128,0.25);
+  --danger:#D95F5F;--danger-bg:rgba(217,95,95,0.10);--danger-border:rgba(217,95,95,0.25);
+  --info:#4B8FCC;--info-bg:rgba(75,143,204,0.10);--info-border:rgba(75,143,204,0.25);
+  --border:rgba(255,255,255,0.07);--border-md:rgba(255,255,255,0.11);--border-strong:rgba(255,255,255,0.16);
+  --font-display:'Cormorant Garamond',Georgia,serif;--font-ui:'Outfit',system-ui,sans-serif;--font-mono:'DM Mono',monospace;
+  --radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--t-fast:120ms ease;--t-med:220ms ease;
+}
+
+.light-mode{
+  --bg-base:#F5F0E8;--bg-surface:#FFFFFF;--bg-card:#FFFFFF;--bg-elevated:#EDE8DF;
+  --bg-hover:#E4DDD2;--bg-input:#FAF8F5;
+  --text-primary:#1A1F2E;--text-secondary:#4A5568;--text-muted:#7A8499;
+  --border:rgba(0,0,0,0.07);--border-md:rgba(0,0,0,0.11);--border-strong:rgba(0,0,0,0.16);
+  --gold-ghost:rgba(197,151,58,0.10);--gold-border:rgba(197,151,58,0.28);
+}
+
+html{height:100%}
+body{min-height:100%;font-family:var(--font-ui);font-size:14px;background:var(--bg-base);color:var(--text-primary);transition:background .3s,color .3s;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+
+/* NAVBAR */
+.navbar{
+  background:var(--bg-surface);border-bottom:1px solid var(--border);
+  padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;transition:background .3s;
+}
+.nav-logo{
+  font-family:var(--font-display);font-size:22px;font-weight:600;
+  color:var(--gold-bright);letter-spacing:0.05em;display:flex;align-items:center;gap:10px;
+}
+.nav-logo-mark{
+  width:24px;height:24px;
+  background:var(--gold);
+  clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  flex-shrink:0;
+}
+.nav-right{display:flex;align-items:center;gap:6px}
+.nav-btn{
+  background:var(--bg-elevated);border:1px solid var(--border-md);color:var(--text-secondary);
+  padding:6px 14px;border-radius:var(--radius-md);cursor:pointer;font-size:12px;font-weight:500;
+  font-family:var(--font-ui);transition:all var(--t-fast);letter-spacing:0.03em;text-decoration:none;white-space:nowrap;
+}
+.nav-btn:hover{border-color:var(--gold-border);color:var(--gold-bright)}
+.nav-btn.gold{background:var(--gold);color:var(--text-invert);border-color:var(--gold);font-weight:600}
+.nav-btn.gold:hover{background:var(--gold-bright)}
+.nav-btn.danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
+.nav-btn.danger:hover{background:rgba(217,95,95,0.18)}
+
+/* CLOCK */
+.nav-clock{font-family:var(--font-mono);font-size:13px;color:var(--gold-bright);letter-spacing:0.06em;padding:0 8px}
+
+/* STATS BAR */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px 28px}
+
+.stat-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:18px 20px;position:relative;overflow:hidden;transition:border-color var(--t-med);
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.blue::before{background:var(--info)}
+.stat-card.green::before{background:var(--success)}
+.stat-card.red::before{background:var(--danger)}
+.stat-card:hover{border-color:var(--border-md)}
+
+.stat-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);font-weight:500;margin-bottom:8px}
+.stat-value{font-family:var(--font-display);font-size:32px;font-weight:300;color:var(--text-primary);line-height:1}
+
+/* MAIN LAYOUT */
+.main{flex:1;display:grid;grid-template-columns:1fr 340px;gap:20px;padding:0 28px 28px;align-items:start}
+@media(max-width:1100px){.main{grid-template-columns:1fr}}
+
+/* CARDS */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:background .3s,border-color .3s}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.card-title{font-size:13px;font-weight:500;color:var(--text-primary);display:flex;align-items:center;gap:8px;letter-spacing:0.04em}
+.card-title .icon{opacity:.8}
+.card-body{padding:20px}
+
+/* FORM */
+.form-row{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.form-group{flex:1;min-width:140px}
+.form-group.full{flex-basis:100%}
+.form-label{display:block;font-size:11px;font-weight:500;color:var(--text-secondary);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px}
+.form-control{
+  width:100%;height:40px;padding:0 12px;
+  background:var(--bg-input);border:1px solid var(--border-md);border-radius:var(--radius-md);
+  color:var(--text-primary);font-family:var(--font-ui);font-size:14px;
+  transition:border-color var(--t-fast),box-shadow var(--t-fast);outline:none;appearance:none;
+}
+.form-control::placeholder{color:var(--text-muted)}
+.form-control:hover{border-color:var(--border-strong)}
+.form-control:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+textarea.form-control{height:auto;padding:10px 12px;resize:vertical;min-height:60px}
+
+.btn-submit{
+  width:100%;height:42px;
+  background:var(--gold);color:var(--text-invert);border:none;border-radius:var(--radius-md);
+  font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-ui);
+  letter-spacing:0.06em;text-transform:uppercase;
+  transition:background var(--t-fast),transform var(--t-fast);
+}
+.btn-submit:hover{background:var(--gold-bright);transform:translateY(-1px)}
+.btn-submit:active{transform:translateY(0)}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--bg-surface)}
+th{padding:10px 14px;text-align:left;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text-secondary);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background var(--t-fast)}
+tbody tr:hover td{background:var(--bg-elevated)}
+
+.room-num{font-family:var(--font-mono);font-size:12px;color:var(--gold-bright);background:var(--gold-ghost);padding:2px 8px;border-radius:var(--radius-sm);display:inline-block}
+
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;border:1px solid transparent;margin:1px 2px}
+.badge-gold{background:var(--gold-ghost);color:var(--gold-bright);border-color:var(--gold-border)}
+.badge-teal{background:var(--info-bg);color:var(--info);border-color:var(--info-border)}
+.badge-wine{background:rgba(190,80,120,0.12);color:#E892B8;border-color:rgba(190,80,120,0.25)}
+
+/* USAGE INDICATORS */
+.usage-cell{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.usage-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:12px;font-size:10px;font-weight:600;letter-spacing:0.03em}
+.usage-tag.used{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.usage-tag.unused{background:var(--bg-elevated);color:var(--text-muted);border:1px solid var(--border)}
+.usage-tag .x-mark{font-weight:700;font-size:11px}
+
+.action-btn{
+  padding:4px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-md);
+  background:transparent;color:var(--text-secondary);font-size:11px;font-weight:500;
+  cursor:pointer;font-family:var(--font-ui);transition:all var(--t-fast);margin:0 2px;letter-spacing:0.03em;
+}
+.action-btn:hover{border-color:var(--gold-border);color:var(--gold-bright)}
+.action-btn.departure{border-color:var(--danger-border);color:var(--danger)}
+.action-btn.departure:hover{background:var(--danger-bg)}
+
+/* LOG */
+.log-list{list-style:none;max-height:460px;overflow-y:auto}
+.log-item{padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.log-item:last-child{border-bottom:none}
+.log-room{font-family:var(--font-mono);font-size:12px;color:var(--gold-bright);background:var(--gold-ghost);padding:1px 6px;border-radius:var(--radius-sm)}
+.log-action{font-weight:500;color:var(--text-primary)}
+.log-time{color:var(--text-muted);font-size:11px;margin-top:3px;font-family:var(--font-mono)}
+
+/* MODAL */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;backdrop-filter:blur(4px)}
+.modal-overlay.active{display:flex;opacity:1}
+.modal{
+  background:var(--bg-card);border:1px solid var(--border-md);border-radius:var(--radius-xl);
+  padding:0;width:90%;max-width:560px;max-height:88vh;overflow-y:auto;
+  transform:scale(.95);transition:transform .3s;box-shadow:0 32px 80px rgba(0,0,0,.6);
+}
+.modal-overlay.active .modal{transform:scale(1)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:22px 26px 18px;border-bottom:1px solid var(--border)}
+.modal-title{font-family:var(--font-display);font-size:22px;font-weight:400;color:var(--text-primary)}
+.modal-close{
+  width:28px;height:28px;border-radius:var(--radius-sm);border:none;
+  background:var(--bg-elevated);color:var(--text-muted);cursor:pointer;font-size:18px;
+  display:flex;align-items:center;justify-content:center;transition:all var(--t-fast);
+}
+.modal-close:hover{background:var(--bg-hover);color:var(--text-primary)}
+.modal-body{padding:22px 26px}
+.modal-foot{padding:16px 26px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+/* TABS */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);padding:0 26px;margin-bottom:0}
+.tab-btn{
+  padding:10px 18px;background:transparent;border:none;border-bottom:2px solid transparent;
+  color:var(--text-muted);font-size:13px;font-weight:400;cursor:pointer;font-family:var(--font-ui);
+  transition:all var(--t-fast);margin-bottom:-1px;letter-spacing:0.03em;
+}
+.tab-btn:hover{color:var(--text-secondary)}
+.tab-btn.active{color:var(--gold-bright);border-bottom-color:var(--gold);font-weight:500}
+.tab-content{display:none;padding:22px 26px}
+.tab-content.active{display:block}
+
+.settings-group{margin-bottom:16px}
+.settings-group label{display:block;font-size:11px;font-weight:500;color:var(--text-secondary);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px}
+
+.msg{padding:10px 14px;border-radius:var(--radius-md);font-size:13px;margin-top:12px;display:none}
+.msg.success{display:block;background:var(--success-bg);border:1px solid var(--success-border);color:var(--success)}
+.msg.error{display:block;background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--danger)}
+
+/* CHECKOUT SUMMARY */
+.summary-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.summary-row .lbl{color:var(--text-muted);font-size:12px;letter-spacing:0.04em}
+.summary-services{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0}
+.summary-logs{max-height:180px;overflow-y:auto;margin:12px 0}
+.summary-log-entry{padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text-secondary)}
+
+.btn-row{display:flex;gap:10px;margin-top:18px}
+.btn-row .btn{flex:1;height:42px;border:none;border-radius:var(--radius-md);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-ui);transition:background var(--t-fast);letter-spacing:0.04em}
+.btn-confirm{background:var(--danger);color:#fff}
+.btn-confirm:hover{background:#c0392b}
+.btn-cancel{background:var(--bg-elevated);color:var(--text-secondary);border:1px solid var(--border-md)}
+.btn-cancel:hover{background:var(--bg-hover);color:var(--text-primary)}
+
+/* SERVICE POPUP CARD */
+.svc-popup-item{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:12px;transition:border-color var(--t-fast)}
+.svc-popup-item:hover{border-color:var(--border-md)}
+.svc-popup-item.selected{border-color:var(--gold-border);background:var(--gold-ghost)}
+.svc-popup-head{display:flex;align-items:center;gap:10px;cursor:pointer}
+.svc-popup-head input[type="checkbox"]{width:16px;height:16px;accent-color:var(--gold);cursor:pointer}
+.svc-popup-name{font-size:14px;font-weight:500;color:var(--text-primary)}
+.svc-popup-desc{font-size:11px;color:var(--text-muted);margin-top:2px}
+.svc-sub-options{padding:12px 0 0 26px;display:none}
+.svc-sub-options.visible{display:block}
+.svc-sub-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.svc-sub-row label{font-size:13px;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;gap:6px}
+.svc-sub-row input[type="checkbox"]{width:14px;height:14px;accent-color:var(--gold);cursor:pointer}
+.svc-info{font-size:11px;color:var(--gold-bright);font-family:var(--font-mono);margin-top:4px}
+
+/* USAGE GRID in detail modal */
+.usage-grid{display:grid;grid-template-columns:auto repeat(3,1fr);gap:1px;background:var(--border);border-radius:var(--radius-md);overflow:hidden;margin-top:12px;font-size:12px}
+.usage-grid-header{background:var(--bg-surface);padding:8px 10px;font-weight:600;color:var(--text-muted);font-size:10px;letter-spacing:0.06em;text-transform:uppercase;text-align:center}
+.usage-grid-date{background:var(--bg-card);padding:8px 10px;color:var(--text-secondary);font-family:var(--font-mono);font-size:11px}
+.usage-grid-cell{background:var(--bg-card);padding:8px 10px;text-align:center;font-weight:600}
+.usage-grid-cell.used{color:var(--success)}
+.usage-grid-cell.not-used{color:var(--text-muted)}
+.usage-grid-cell.no-access{color:var(--border-strong)}
+
+/* EMPTY */
+.empty{text-align:center;padding:32px;color:var(--text-muted);font-size:13px}
+
+/* TOAST */
+.toast{
+  position:fixed;top:70px;right:24px;
+  background:var(--bg-elevated);border:1px solid var(--gold-border);border-radius:var(--radius-lg);
+  padding:12px 18px;font-size:13px;z-index:300;
+  transform:translateX(110%);transition:transform .4s ease;max-width:320px;
+  color:var(--text-primary);box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateX(0)}
+[dir="rtl"] .toast{right:auto;left:24px;transform:translateX(-110%)}
+[dir="rtl"] .toast.show{transform:translateX(0)}
+
+/* FOOTER */
+.footer{text-align:center;padding:14px;color:var(--text-muted);font-size:11px;border-top:1px solid var(--border);margin-top:auto;font-family:var(--font-mono);letter-spacing:0.06em}
+
+/* RTL */
+[dir="rtl"] th{text-align:right}
+[dir="rtl"] .nav-right{flex-direction:row-reverse}
+[dir="rtl"] .form-label,.settings-group label{text-align:right}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
+.conn-dot{width:10px;height:10px;border-radius:50%;display:inline-block;transition:background .3s}
+.conn-dot.online{background:#3DAB80;box-shadow:0 0 6px rgba(61,171,128,0.5)}
+.conn-dot.offline{background:#D95F5F;box-shadow:0 0 6px rgba(217,95,95,0.5);animation:pulse-red 1.5s infinite}
+@keyframes pulse-red{0%,100%{opacity:1}50%{opacity:0.4}}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-mark"></div>
+    <span id="navHotelName">Hotel</span>
+  </div>
+  <div class="nav-right">
+    <span class="nav-clock" id="navClock">--:--:--</span>
+    <button class="nav-btn" id="btnLang" onclick="toggleLang()">FR / AR</button>
+    <button class="nav-btn" id="btnTheme" onclick="toggleTheme()">☀</button>
+    <button class="nav-btn" onclick="openModal('reportsModal')">Rapports</button>
+    <button class="nav-btn gold" id="btnSettings" onclick="openSettings()" data-i18n="settings">Parametres</button>
+    <a href="/logout" class="nav-btn danger" data-i18n="logout">Deconnexion</a>
+  </div>
+</nav>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat-card gold">
+    <div class="stat-label" data-i18n="occupied_rooms">Chambres occupees</div>
+    <div class="stat-value" id="statRooms">0</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label" id="lblRestaurant">Restaurant</div>
+    <div class="stat-value" id="statRestaurant">0</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label" id="lblMassage">Salle de Massage</div>
+    <div class="stat-value" id="statMassage">0</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-label" id="lblCafe">Cafe</div>
+    <div class="stat-value" id="statCafe">0</div>
+  </div>
+</div>
+
+<!-- TERMINAL STATUS BAR -->
+<div id="terminalStatus" style="padding:0 28px 10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+  <span style="font-size:11px;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;font-weight:500">Terminaux:</span>
+  <div id="terminalDots" style="display:flex;gap:12px"></div>
+</div>
+
+<div class="main">
+  <div class="left-col" style="display:flex;flex-direction:column;gap:20px">
+    <!-- CHECK-IN -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">📋</span><span data-i18n="checkin_title">Enregistrement</span></div>
+      </div>
+      <div class="card-body">
+        <form id="checkinForm" onsubmit="openServicePopup(event)">
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" data-i18n="room_number">N Chambre</label><input class="form-control" type="text" id="ciRoom" required></div>
+            <div class="form-group"><label class="form-label" data-i18n="guest_name">Nom du client</label><input class="form-control" type="text" id="ciName" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" data-i18n="check_in_date">Date d'arrivee</label><input class="form-control" type="date" id="ciIn" required></div>
+            <div class="form-group"><label class="form-label" data-i18n="check_out_date">Date de depart</label><input class="form-control" type="date" id="ciOut" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group full"><label class="form-label" data-i18n="notes">Notes</label><textarea class="form-control" id="ciNotes" rows="2"></textarea></div>
+          </div>
+          <button type="submit" class="btn-submit" id="btnCheckin" data-i18n="next_services">Suivant - Choisir les services</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- GUEST TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">👥</span><span data-i18n="guest_list">Liste des clients</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th data-i18n="room">Chambre</th>
+            <th data-i18n="name">Nom</th>
+            <th data-i18n="services">Services</th>
+            <th data-i18n="usage_status">Utilisation</th>
+            <th data-i18n="checkout_date">Depart</th>
+            <th data-i18n="actions">Actions</th>
+          </tr></thead>
+          <tbody id="guestBody"></tbody>
+        </table>
+        <div class="empty" id="emptyGuests" data-i18n="no_guests">Aucun client enregistre</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY LOG -->
+  <div class="right-col">
+    <div class="card" style="position:sticky;top:76px">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">📊</span><span data-i18n="recent_activity">Activite recente</span></div>
+      </div>
+      <div class="card-body" style="padding:12px 16px">
+        <ul class="log-list" id="logList"></ul>
+        <div class="empty" id="emptyLogs" data-i18n="no_activity">Aucune activite</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICE SELECTION POPUP -->
+<div class="modal-overlay" id="servicePopup">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="select_services">Selection des services</div>
+      <button class="modal-close" onclick="closeServicePopup()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px">
+        <span data-i18n="guest_for">Client:</span> <strong id="popupGuestName" style="color:var(--text-primary)"></strong>
+        &nbsp;|&nbsp; <span data-i18n="room">Chambre</span>: <strong id="popupRoom" style="color:var(--gold-bright)"></strong>
+        &nbsp;|&nbsp; <span id="popupStayDays" style="color:var(--text-secondary)"></span>
+      </div>
+
+      <!-- Restaurant -->
+      <div class="svc-popup-item" id="svcRestaurant">
+        <div class="svc-popup-head" onclick="toggleSvcCheck('restaurant')">
+          <input type="checkbox" id="chkRestaurant" onchange="onSvcToggle('restaurant')">
+          <div>
+            <div class="svc-popup-name" id="svcRestaurantName">Restaurant</div>
+            <div class="svc-popup-desc" data-i18n="restaurant_desc">Dejeuner et/ou Diner quotidien</div>
+          </div>
+        </div>
+        <div class="svc-sub-options" id="subRestaurant">
+          <div class="svc-sub-row"><label><input type="checkbox" id="chkLunch"> <span data-i18n="lunch">Dejeuner</span></label></div>
+          <div class="svc-sub-row"><label><input type="checkbox" id="chkDinner"> <span data-i18n="dinner">Diner</span></label></div>
+          <div class="svc-info" data-i18n="restaurant_info">1 dejeuner et/ou 1 diner par jour</div>
+        </div>
+      </div>
+
+      <!-- Cafe -->
+      <div class="svc-popup-item" id="svcCafe">
+        <div class="svc-popup-head" onclick="toggleSvcCheck('cafe')">
+          <input type="checkbox" id="chkCafe" onchange="onSvcToggle('cafe')">
+          <div>
+            <div class="svc-popup-name" id="svcCafeName">Cafe</div>
+            <div class="svc-popup-desc" data-i18n="cafe_desc">1 cafe par jour pendant le sejour</div>
+          </div>
+        </div>
+        <div class="svc-sub-options" id="subCafe">
+          <div class="svc-info" id="cafeInfo">3 cafes au total (1 par jour x 3 jours)</div>
+        </div>
+      </div>
+
+      <!-- Massage Room -->
+      <div class="svc-popup-item" id="svcMassage">
+        <div class="svc-popup-head" onclick="toggleSvcCheck('massage')">
+          <input type="checkbox" id="chkMassage" onchange="onSvcToggle('massage')">
+          <div>
+            <div class="svc-popup-name" id="svcMassageName">Salle de Massage</div>
+            <div class="svc-popup-desc" data-i18n="massage_desc">Acces illimite a la salle de massage</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-cancel" onclick="closeServicePopup()" data-i18n="cancel">Annuler</button>
+        <button class="btn btn-submit" onclick="confirmCheckin()" data-i18n="confirm_register" style="flex:1;background:var(--gold);color:var(--text-invert);border:none;border-radius:var(--radius-md);height:42px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-ui);letter-spacing:.04em">Confirmer l'enregistrement</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="settings">Parametres</div>
+      <button class="modal-close" onclick="closeSettings()">&times;</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('general',this)" data-i18n="tab_general">General</button>
+      <button class="tab-btn" onclick="switchTab('services',this)" data-i18n="tab_services">Services</button>
+      <button class="tab-btn" onclick="switchTab('security',this)" data-i18n="tab_security">Securite</button>
+      <button class="tab-btn" onclick="switchTab('server',this)">Serveur</button>
+      <button class="tab-btn" onclick="switchTab('backup',this)">Sauvegarde</button>
+    </div>
+    <div class="tab-content active" id="tab-general">
+      <div class="settings-group"><label data-i18n="hotel_name_label">Nom de l'hotel</label><input class="form-control" type="text" id="setHotelName"></div>
+      <button class="btn-submit" onclick="saveGeneral()" data-i18n="save">Enregistrer</button>
+      <div class="msg" id="msgGeneral"></div>
+    </div>
+    <div class="tab-content" id="tab-services">
+      <div class="settings-group"><label data-i18n="restaurant_name_label">Nom du Restaurant</label><input class="form-control" type="text" id="setRestaurant"></div>
+      <div class="settings-group"><label data-i18n="massage_name_label">Nom de la Salle de Massage</label><input class="form-control" type="text" id="setMassage"></div>
+      <div class="settings-group"><label data-i18n="cafe_name_label">Nom du Cafe</label><input class="form-control" type="text" id="setCafe"></div>
+      <button class="btn-submit" onclick="saveServices()" data-i18n="save">Enregistrer</button>
+      <div class="msg" id="msgServices"></div>
+    </div>
+    <div class="tab-content" id="tab-security">
+      <div class="settings-group"><label data-i18n="current_password">Mot de passe actuel</label><input class="form-control" type="password" id="setCurrPw"></div>
+      <div class="settings-group"><label data-i18n="new_password">Nouveau mot de passe</label><input class="form-control" type="password" id="setNewPw"></div>
+      <div class="settings-group"><label data-i18n="confirm_password">Confirmer le mot de passe</label><input class="form-control" type="password" id="setConfPw"></div>
+      <button class="btn-submit" onclick="savePassword()" data-i18n="save">Enregistrer</button>
+      <div class="msg" id="msgSecurity"></div>
+    </div>
+    <div class="tab-content" id="tab-server">
+      <div class="settings-group"><label>Port du serveur</label><input class="form-control" type="number" id="setPort" min="1" max="65535"></div>
+      <div class="settings-group"><label>Plages de chambres valides</label><input class="form-control" type="text" id="setRoomRanges" placeholder="101-120,201-220"></div>
+      <div class="settings-group"><label>Nom mDNS</label><input class="form-control" type="text" id="setMdnsHost" placeholder="hotel-system"></div>
+      <button class="btn-submit" onclick="saveServerConfig()">Enregistrer</button>
+      <div class="msg" id="msgServer"></div>
+      <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+        <button class="btn-submit" onclick="configFirewall()" style="background:var(--info)">Configurer le pare-feu Windows</button>
+        <div class="msg" id="msgFirewall"></div>
+      </div>
+      <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+        <label>Demarrage automatique (Windows)</label>
+        <button class="btn-submit" id="btnAutostart" onclick="toggleAutostart()">Charger...</button>
+        <div class="msg" id="msgAutostart"></div>
+      </div>
+    </div>
+    <div class="tab-content" id="tab-backup">
+      <div class="settings-group">
+        <label>Telecharger la sauvegarde</label>
+        <button class="btn-submit" onclick="window.location.href='/api/backup'" style="background:var(--success)">Telecharger hotel.db</button>
+      </div>
+      <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+        <label>Restaurer depuis un fichier</label>
+        <input type="file" id="restoreFile" accept=".db" class="form-control" style="padding:8px;margin-top:6px">
+        <button class="btn-submit" onclick="uploadRestore()" style="margin-top:8px;background:var(--danger)">Restaurer</button>
+        <div class="msg" id="msgBackup"></div>
+      </div>
+      <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+        <label>Sauvegarde automatique</label>
+        <div class="settings-group" style="margin-top:6px"><label style="font-size:11px">Dossier de sauvegarde</label><input class="form-control" type="text" id="setBackupPath" placeholder="C:\\backups"></div>
+        <div class="settings-group"><label style="font-size:11px">Intervalle (minutes)</label><input class="form-control" type="number" id="setBackupInterval" value="60" min="5"></div>
+        <button class="btn-submit" onclick="saveBackupConfig()">Enregistrer</button>
+        <div class="msg" id="msgBackupConfig"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="checkout_confirm">Confirmation de depart</div>
+      <button class="modal-close" onclick="closeCheckout()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="checkoutBody"></div>
+      <div class="btn-row" id="checkoutActions" style="display:none">
+        <button class="btn btn-cancel" onclick="closeCheckout()" data-i18n="cancel">Annuler</button>
+        <button class="btn btn-cancel" onclick="printCheckoutSummary()">Imprimer</button>
+        <button class="btn btn-confirm" id="btnConfirmCheckout" data-i18n="confirm_checkout">Confirmer le depart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="guest_details">Details du client</div>
+      <button class="modal-close" onclick="closeDetail()">&times;</button>
+    </div>
+    <div class="modal-body"><div id="detailBody"></div></div>
+  </div>
+</div>
+
+<!-- REPORTS MODAL -->
+<div class="modal-overlay" id="reportsModal">
+  <div class="modal" style="max-width:900px">
+    <div class="modal-head">
+      <div class="modal-title">Rapports d'utilisation</div>
+      <button class="modal-close" onclick="closeModal('reportsModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">
+        <div class="form-group" style="flex:1;min-width:140px"><label class="form-label">Date debut</label><input class="form-control" type="date" id="reportFrom"></div>
+        <div class="form-group" style="flex:1;min-width:140px"><label class="form-label">Date fin</label><input class="form-control" type="date" id="reportTo"></div>
+        <button class="btn-submit" onclick="loadReport()" style="height:42px;min-width:120px">Generer</button>
+        <button class="btn-submit" onclick="printReport()" style="height:42px;min-width:100px;background:var(--info)">Imprimer</button>
+      </div>
+      <div id="reportResults" style="max-height:400px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="footer" data-i18n="footer">Systeme de Gestion Hoteliere -- Reseau Local v2.0</div>
+
+<script>
+const TR={
+  fr:{settings:'Parametres',logout:'Deconnexion',occupied_rooms:'Chambres occupees',checkin_title:'Enregistrement',room_number:'N Chambre',guest_name:'Nom du client',check_in_date:"Date d'arrivee",check_out_date:'Date de depart',notes:'Notes',next_services:'Suivant - Choisir les services',guest_list:'Liste des clients',room:'Chambre',name:'Nom',services:'Services',usage_status:'Utilisation',checkout_date:'Depart',actions:'Actions',no_guests:'Aucun client enregistre',recent_activity:'Activite recente',no_activity:'Aucune activite',tab_general:'General',tab_services:'Services',tab_security:'Securite',hotel_name_label:"Nom de l'hotel",restaurant_name_label:'Nom du Restaurant',massage_name_label:'Nom de la Salle de Massage',cafe_name_label:'Nom du Cafe',current_password:'Mot de passe actuel',new_password:'Nouveau mot de passe',confirm_password:'Confirmer le mot de passe',save:'Enregistrer',checkout_confirm:'Confirmation de depart',cancel:'Annuler',confirm_checkout:'Confirmer le depart',guest_details:'Details du client',footer:'Systeme de Gestion Hoteliere -- Reseau Local v2.0',view:'Voir',departure:'Depart',success_checkin:'Client enregistre avec succes',success_checkout:'Depart effectue avec succes',success_config:'Configuration sauvegardee',success_password:'Mot de passe modifie avec succes',guest_name_label:'Nom',room_label:'Chambre',checkin_label:'Arrivee',checkout_label:'Depart',notes_label:'Notes',services_label:'Services',logs_label:'Historique',select_services:'Selection des services',guest_for:'Client',confirm_register:"Confirmer l'enregistrement",lunch:'Dejeuner',dinner:'Diner',restaurant_desc:'Dejeuner et/ou Diner quotidien',cafe_desc:'1 cafe par jour pendant le sejour',massage_desc:'Acces a la salle de massage',restaurant_info:'1 dejeuner et/ou 1 diner par jour',days:'jours',coffee_per_day:'cafes au total (1 par jour)',used:'Utilise',not_used:'Non utilise',today_usage:'Utilisation aujourd\'hui'},
+  ar:{settings:'الإعدادات',logout:'تسجيل الخروج',occupied_rooms:'الغرف المشغولة',checkin_title:'تسجيل الوصول',room_number:'رقم الغرفة',guest_name:'اسم الضيف',check_in_date:'تاريخ الوصول',check_out_date:'تاريخ المغادرة',notes:'ملاحظات',next_services:'التالي - اختيار الخدمات',guest_list:'قائمة الضيوف',room:'الغرفة',name:'الاسم',services:'الخدمات',usage_status:'الاستخدام',checkout_date:'المغادرة',actions:'إجراءات',no_guests:'لا يوجد ضيوف مسجلين',recent_activity:'النشاط الأخير',no_activity:'لا يوجد نشاط',tab_general:'عام',tab_services:'الخدمات',tab_security:'الأمان',hotel_name_label:'اسم الفندق',restaurant_name_label:'اسم المطعم',massage_name_label:'اسم غرفة التدليك',cafe_name_label:'اسم المقهى',current_password:'كلمة المرور الحالية',new_password:'كلمة المرور الجديدة',confirm_password:'تأكيد كلمة المرور',save:'حفظ',checkout_confirm:'تأكيد المغادرة',cancel:'إلغاء',confirm_checkout:'تأكيد المغادرة',guest_details:'تفاصيل الضيف',footer:'نظام إدارة الفندق -- الشبكة المحلية v2.0',view:'عرض',departure:'مغادرة',success_checkin:'تم تسجيل الضيف بنجاح',success_checkout:'تمت المغادرة بنجاح',success_config:'تم حفظ الإعدادات',success_password:'تم تغيير كلمة المرور بنجاح',guest_name_label:'الاسم',room_label:'الغرفة',checkin_label:'الوصول',checkout_label:'المغادرة',notes_label:'ملاحظات',services_label:'الخدمات',logs_label:'السجل',select_services:'اختيار الخدمات',guest_for:'الضيف',confirm_register:'تأكيد التسجيل',lunch:'غداء',dinner:'عشاء',restaurant_desc:'غداء و/أو عشاء يومي',cafe_desc:'قهوة واحدة يومياً خلال الإقامة',massage_desc:'الوصول إلى غرفة التدليك',restaurant_info:'غداء و/أو عشاء واحد يومياً',days:'أيام',coffee_per_day:'قهوة إجمالاً (1 يومياً)',used:'مستخدم',not_used:'غير مستخدم',today_usage:'استخدام اليوم'}
+};
+
+let lang=localStorage.getItem('lang')||'fr';
+let theme=localStorage.getItem('theme')||'dark';
+let serviceNames={restaurant:'Restaurant',massage_room:'Salle de Massage',cafe:'Cafe'};
+let hotelName='Hotel';
+let checkoutRoom=null;
+let pendingCheckin=null; // stores form data while service popup is open
+const t=k=>(TR[lang]&&TR[lang][k])||k;
+
+// Clock
+function updateClock(){
+  const now=new Date();
+  const h=String(now.getHours()).padStart(2,'0');
+  const m=String(now.getMinutes()).padStart(2,'0');
+  const s=String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('navClock').textContent=h+':'+m+':'+s;
+}
+setInterval(updateClock,1000);updateClock();
+
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(TR[lang]&&TR[lang][k])el.textContent=TR[lang][k];});
+}
+function applyTheme(){document.body.classList.toggle('light-mode',theme==='light');document.getElementById('btnTheme').textContent=theme==='light'?'🌙':'☀';}
+function toggleLang(){lang=lang==='fr'?'ar':'fr';localStorage.setItem('lang',lang);applyLang();refreshGuests();}
+function toggleTheme(){theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);applyTheme();}
+
+function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);}
+
+async function api(url,opts){const r=await fetch(url,{credentials:'include',...opts});if(r.status===401){window.location.href='/login';return null;}return r.json();}
+async function apiPost(url,body){return api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+
+function calcStayDays(cin,cout){
+  try{const d1=new Date(cin),d2=new Date(cout);const diff=Math.round((d2-d1)/(1000*60*60*24));return Math.max(diff,1);}catch(e){return 1;}
+}
+
+async function loadConfig(){
+  const d=await api('/api/config');if(!d)return;
+  hotelName=d.hotel_name||'Hotel';serviceNames=d.services||serviceNames;
+  document.getElementById('navHotelName').textContent=hotelName;
+  document.title='Reception -- '+hotelName;
+  document.getElementById('svcRestaurantName').textContent=serviceNames.restaurant||'Restaurant';
+  document.getElementById('svcMassageName').textContent=serviceNames.massage_room||'Salle de Massage';
+  document.getElementById('svcCafeName').textContent=serviceNames.cafe||'Cafe';
+  document.getElementById('lblRestaurant').textContent=serviceNames.restaurant||'Restaurant';
+  document.getElementById('lblMassage').textContent=serviceNames.massage_room||'Salle de Massage';
+  document.getElementById('lblCafe').textContent=serviceNames.cafe||'Cafe';
+  document.getElementById('setHotelName').value=hotelName;
+  document.getElementById('setRestaurant').value=serviceNames.restaurant||'';
+  document.getElementById('setMassage').value=serviceNames.massage_room||'';
+  document.getElementById('setCafe').value=serviceNames.cafe||'';
+}
+async function loadStats(){
+  const d=await api('/api/stats');if(!d)return;
+  document.getElementById('statRooms').textContent=d.occupied_rooms||0;
+  document.getElementById('statRestaurant').textContent=(d.service_counts&&d.service_counts.restaurant)||0;
+  document.getElementById('statMassage').textContent=(d.service_counts&&d.service_counts.massage_room)||0;
+  document.getElementById('statCafe').textContent=(d.service_counts&&d.service_counts.cafe)||0;
+  if(d.service_names){serviceNames=d.service_names;
+    document.getElementById('lblRestaurant').textContent=serviceNames.restaurant||'Restaurant';
+    document.getElementById('lblMassage').textContent=serviceNames.massage_room||'Salle de Massage';
+    document.getElementById('lblCafe').textContent=serviceNames.cafe||'Cafe';
+    document.getElementById('svcRestaurantName').textContent=serviceNames.restaurant||'Restaurant';
+    document.getElementById('svcMassageName').textContent=serviceNames.massage_room||'Salle de Massage';
+    document.getElementById('svcCafeName').textContent=serviceNames.cafe||'Cafe';
+  }
+  if(d.hotel_name){hotelName=d.hotel_name;document.getElementById('navHotelName').textContent=hotelName;}
+}
+
+// ============ SERVICE SELECTION POPUP ============
+function openServicePopup(e){
+  e.preventDefault();
+  const room=document.getElementById('ciRoom').value.trim();
+  const name=document.getElementById('ciName').value.trim();
+  const cin=document.getElementById('ciIn').value;
+  const cout=document.getElementById('ciOut').value;
+  if(!room||!name||!cin||!cout){showToast('Veuillez remplir tous les champs');return;}
+  const days=calcStayDays(cin,cout);
+  pendingCheckin={room,name,cin,cout,notes:document.getElementById('ciNotes').value.trim()};
+  document.getElementById('popupGuestName').textContent=name;
+  document.getElementById('popupRoom').textContent=room;
+  document.getElementById('popupStayDays').textContent=days+' '+t('days');
+  document.getElementById('cafeInfo').textContent=days+' '+t('coffee_per_day')+' x '+days+' '+t('days');
+  // Reset checkboxes
+  document.getElementById('chkRestaurant').checked=false;
+  document.getElementById('chkCafe').checked=false;
+  document.getElementById('chkMassage').checked=false;
+  document.getElementById('chkLunch').checked=false;
+  document.getElementById('chkDinner').checked=false;
+  document.getElementById('subRestaurant').classList.remove('visible');
+  document.getElementById('subCafe').classList.remove('visible');
+  document.getElementById('svcRestaurant').classList.remove('selected');
+  document.getElementById('svcCafe').classList.remove('selected');
+  document.getElementById('svcMassage').classList.remove('selected');
+  openModal('servicePopup');
+}
+function toggleSvcCheck(svc){
+  if(svc==='restaurant'){const c=document.getElementById('chkRestaurant');c.checked=!c.checked;onSvcToggle('restaurant');}
+  else if(svc==='cafe'){const c=document.getElementById('chkCafe');c.checked=!c.checked;onSvcToggle('cafe');}
+  else if(svc==='massage'){const c=document.getElementById('chkMassage');c.checked=!c.checked;onSvcToggle('massage');}
+}
+function onSvcToggle(svc){
+  if(svc==='restaurant'){
+    const on=document.getElementById('chkRestaurant').checked;
+    document.getElementById('subRestaurant').classList.toggle('visible',on);
+    document.getElementById('svcRestaurant').classList.toggle('selected',on);
+    if(!on){document.getElementById('chkLunch').checked=false;document.getElementById('chkDinner').checked=false;}
+  } else if(svc==='cafe'){
+    const on=document.getElementById('chkCafe').checked;
+    document.getElementById('subCafe').classList.toggle('visible',on);
+    document.getElementById('svcCafe').classList.toggle('selected',on);
+  } else if(svc==='massage'){
+    const on=document.getElementById('chkMassage').checked;
+    document.getElementById('svcMassage').classList.toggle('selected',on);
+  }
+}
+function closeServicePopup(){closeModal('servicePopup');pendingCheckin=null;}
+
+async function confirmCheckin(){
+  if(!pendingCheckin)return;
+  const services=[];
+  if(document.getElementById('chkRestaurant').checked){
+    const lunch=document.getElementById('chkLunch').checked;
+    const dinner=document.getElementById('chkDinner').checked;
+    if(!lunch&&!dinner){showToast('Veuillez choisir Dejeuner et/ou Diner');return;}
+    services.push({key:'restaurant',lunch,dinner});
+  }
+  if(document.getElementById('chkCafe').checked){services.push({key:'cafe'});}
+  if(document.getElementById('chkMassage').checked){services.push({key:'massage_room'});}
+
+  const body={
+    room_number:pendingCheckin.room,
+    guest_name:pendingCheckin.name,
+    check_in_date:pendingCheckin.cin,
+    check_out_date:pendingCheckin.cout,
+    notes:pendingCheckin.notes,
+    services
+  };
+  const d=await apiPost('/api/checkin',body);
+  if(!d)return;
+  if(d.error){showToast('! '+d.error);return;}
+  closeServicePopup();
+  showToast(t('success_checkin'));
+  document.getElementById('checkinForm').reset();
+  document.getElementById('ciIn').value=new Date().toISOString().slice(0,10);
+  refreshGuests();loadStats();loadLogs();
+}
+
+// ============ GUEST TABLE ============
+async function refreshGuests(){
+  const guests=await api('/api/guests');if(!guests)return;
+  const tbody=document.getElementById('guestBody');const empty=document.getElementById('emptyGuests');
+  if(!guests.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  const today=new Date().toISOString().slice(0,10);
+  tbody.innerHTML=guests.map(g=>{
+    // Build service badges
+    const badges=g.services.map(s=>{
+      const bc={restaurant:'badge-gold',massage_room:'badge-teal',cafe:'badge-wine'};
+      return `<span class="badge ${bc[s.service_key]||'badge-gold'}">${s.service_name}</span>`;
+    }).join('');
+
+    // Build usage indicators
+    const usageTags=g.services.map(s=>{
+      const todayUsages=g.usage_records.filter(u=>u.service_key===s.service_key&&u.usage_date===today);
+      if(s.service_key==='restaurant'){
+        let tags='';
+        if(s.meal_lunch){
+          const lunchUsed=todayUsages.some(u=>u.meal_type==='lunch');
+          tags+=`<span class="usage-tag ${lunchUsed?'used':'unused'}"><span class="x-mark">${lunchUsed?'X':'-'}</span> ${t('lunch')}</span>`;
+        }
+        if(s.meal_dinner){
+          const dinnerUsed=todayUsages.some(u=>u.meal_type==='dinner');
+          tags+=`<span class="usage-tag ${dinnerUsed?'used':'unused'}"><span class="x-mark">${dinnerUsed?'X':'-'}</span> ${t('dinner')}</span>`;
+        }
+        return tags;
+      } else if(s.service_key==='cafe'){
+        const cafeUsed=todayUsages.length>0;
+        return `<span class="usage-tag ${cafeUsed?'used':'unused'}"><span class="x-mark">${cafeUsed?'X':'-'}</span> Cafe ${s.usage_count||0}/${s.usage_limit||'?'}</span>`;
+      } else {
+        const massageUsed=todayUsages.length>0;
+        return `<span class="usage-tag ${massageUsed?'used':'unused'}"><span class="x-mark">${massageUsed?'X':'-'}</span> ${s.service_name}</span>`;
+      }
+    }).join('');
+
+    return `<tr>
+      <td><span class="room-num">${g.room_number}</span></td>
+      <td style="color:var(--text-primary);font-weight:500">${g.guest_name}</td>
+      <td>${badges||'--'}</td>
+      <td><div class="usage-cell">${usageTags||'--'}</div></td>
+      <td style="font-family:var(--font-mono);font-size:12px">${g.check_out_date}</td>
+      <td><button class="action-btn" onclick="viewGuest('${g.room_number}')">${t('view')}</button><button class="action-btn departure" onclick="startCheckout('${g.room_number}')">${t('departure')}</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ============ CHECKOUT ============
+async function startCheckout(room){
+  checkoutRoom=room;const d=await api('/api/guest/'+room);if(!d||d.error)return;
+  const body=document.getElementById('checkoutBody');
+  const svcBadges=d.services.map(s=>{
+    let detail='';
+    if(s.service_key==='restaurant'){
+      const parts=[];
+      if(s.meal_lunch)parts.push(t('lunch'));
+      if(s.meal_dinner)parts.push(t('dinner'));
+      detail=parts.length?' ('+parts.join(' + ')+')':'';
+    } else if(s.service_key==='cafe'){
+      detail=` (${s.usage_count||0}/${s.usage_limit||'?'})`;
+    }
+    return `<span class="badge badge-gold">${s.service_name}${detail}</span>`;
+  }).join(' ')||'--';
+
+  // Build usage summary
+  let usageSummary='';
+  if(d.usage_records&&d.usage_records.length){
+    usageSummary='<div style="margin-top:14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:500">'+t('today_usage')+'</div>';
+    usageSummary+='<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">';
+    d.usage_records.forEach(u=>{
+      const meal=u.meal_type?' ('+u.meal_type+')':'';
+      usageSummary+=`<span class="usage-tag used"><span class="x-mark">X</span> ${u.service_key}${meal} ${u.usage_date}</span>`;
+    });
+    usageSummary+='</div>';
+  }
+
+  const logsHtml=d.logs.map(l=>`<div class="summary-log-entry"><span style="color:var(--gold-bright);font-family:var(--font-mono);font-size:11px">${l.timestamp}</span> -- ${l.service_name}: ${l.action}</div>`).join('');
+  body.innerHTML=`<div class="summary-row"><span class="lbl">${t('room_label')}</span><span class="room-num">${d.room_number}</span></div><div class="summary-row"><span class="lbl">${t('guest_name_label')}</span><span>${d.guest_name}</span></div><div class="summary-row"><span class="lbl">${t('checkin_label')}</span><span>${d.check_in_date}</span></div><div class="summary-row"><span class="lbl">${t('checkout_label')}</span><span>${d.check_out_date}</span></div><div class="summary-row"><span class="lbl">${t('notes_label')}</span><span>${d.notes||'--'}</span></div><div class="summary-row"><span class="lbl">${t('services_label')}</span><div class="summary-services">${svcBadges}</div></div>${usageSummary}<div style="margin-top:14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:500">${t('logs_label')}</div><div class="summary-logs">${logsHtml||'<div style="color:var(--text-muted);font-size:12px">--</div>'}</div>`;
+  document.getElementById('checkoutActions').style.display='flex';
+  document.getElementById('btnConfirmCheckout').onclick=()=>confirmCheckout(room);
+  openModal('checkoutModal');
+}
+async function confirmCheckout(room){
+  const d=await apiPost('/api/checkout',{room_number:room});if(!d)return;
+  if(d.error){showToast('! '+d.error);return;}
+  closeCheckout();showToast(t('success_checkout'));refreshGuests();loadStats();loadLogs();
+}
+function closeCheckout(){closeModal('checkoutModal');}
+
+// ============ GUEST DETAIL ============
+async function viewGuest(room){
+  const d=await api('/api/guest/'+room);if(!d||d.error)return;
+  const body=document.getElementById('detailBody');
+
+  const svcBadges=d.services.map(s=>{
+    let detail='';
+    if(s.service_key==='restaurant'){
+      const parts=[];if(s.meal_lunch)parts.push(t('lunch'));if(s.meal_dinner)parts.push(t('dinner'));
+      detail=parts.length?' ('+parts.join(' + ')+')':'';
+    } else if(s.service_key==='cafe'){
+      detail=` (${s.usage_count||0}/${s.usage_limit||'--'})`;
+    }
+    return `<span class="badge badge-gold">${s.service_name}${detail}</span>`;
+  }).join(' ')||'--';
+
+  // Build a day-by-day usage grid
+  let usageGridHtml='';
+  if(d.services.length&&d.check_in_date&&d.check_out_date){
+    const cin=new Date(d.check_in_date);
+    const cout=new Date(d.check_out_date);
+    const days=[];
+    for(let dt=new Date(cin);dt<cout;dt.setDate(dt.getDate()+1)){
+      days.push(dt.toISOString().slice(0,10));
+    }
+    if(days.length>0&&days.length<=30){
+      usageGridHtml='<div style="margin-top:14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:500;margin-bottom:8px">'+t('today_usage')+' - Detail</div>';
+      usageGridHtml+='<div style="overflow-x:auto"><table style="width:100%;font-size:11px;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:6px 8px;font-size:10px">Date</th>';
+      d.services.forEach(s=>{usageGridHtml+=`<th style="text-align:center;padding:6px 8px;font-size:10px">${s.service_name}</th>`;});
+      usageGridHtml+='</tr></thead><tbody>';
+      days.forEach(day=>{
+        usageGridHtml+=`<tr><td style="padding:5px 8px;font-family:var(--font-mono);font-size:10px;border-bottom:1px solid var(--border)">${day}</td>`;
+        d.services.forEach(s=>{
+          const dayUsages=(d.usage_records||[]).filter(u=>u.service_key===s.service_key&&u.usage_date===day);
+          let cell='';
+          if(s.service_key==='restaurant'){
+            const parts=[];
+            if(s.meal_lunch){
+              const lUsed=dayUsages.some(u=>u.meal_type==='lunch');
+              parts.push(lUsed?'<span style="color:var(--success);font-weight:700">X</span>L':'<span style="color:var(--text-muted)">-</span>L');
+            }
+            if(s.meal_dinner){
+              const dUsed=dayUsages.some(u=>u.meal_type==='dinner');
+              parts.push(dUsed?'<span style="color:var(--success);font-weight:700">X</span>D':'<span style="color:var(--text-muted)">-</span>D');
+            }
+            cell=parts.join(' ');
+          } else {
+            cell=dayUsages.length>0?'<span style="color:var(--success);font-weight:700">X</span>':'<span style="color:var(--text-muted)">-</span>';
+          }
+          usageGridHtml+=`<td style="text-align:center;padding:5px 8px;border-bottom:1px solid var(--border)">${cell}</td>`;
+        });
+        usageGridHtml+='</tr>';
+      });
+      usageGridHtml+='</tbody></table></div>';
+    }
+  }
+
+  const logsHtml=d.logs.map(l=>`<div class="summary-log-entry"><span style="color:var(--gold-bright);font-family:var(--font-mono);font-size:11px">${l.timestamp}</span> -- ${l.service_name}: ${l.action}</div>`).join('');
+  body.innerHTML=`<div class="summary-row"><span class="lbl">${t('room_label')}</span><span class="room-num">${d.room_number}</span></div><div class="summary-row"><span class="lbl">${t('guest_name_label')}</span><span>${d.guest_name}</span></div><div class="summary-row"><span class="lbl">${t('checkin_label')}</span><span>${d.check_in_date}</span></div><div class="summary-row"><span class="lbl">${t('checkout_label')}</span><span>${d.check_out_date}</span></div><div class="summary-row"><span class="lbl">${t('notes_label')}</span><span>${d.notes||'--'}</span></div><div class="summary-row"><span class="lbl">${t('services_label')}</span><div class="summary-services">${svcBadges}</div></div>${usageGridHtml}<div style="margin-top:14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:500">${t('logs_label')}</div><div class="summary-logs">${logsHtml||'<div style="color:var(--text-muted);font-size:12px">--</div>'}</div>`;
+  openModal('detailModal');
+}
+function closeDetail(){closeModal('detailModal');}
+
+// ============ LOGS ============
+async function loadLogs(){
+  const d=await api('/api/logs');if(!d)return;
+  const list=document.getElementById('logList');const empty=document.getElementById('emptyLogs');
+  const items=d.slice(0,10);
+  if(!items.length){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=items.map(l=>`<li class="log-item"><div><span class="log-room">${l.room_number}</span> <span class="log-action">${l.action}</span></div><div style="color:var(--text-muted);font-size:12px;margin-top:2px">${l.service_name}${l.notes?' - '+l.notes:''}</div><div class="log-time">${l.timestamp}</div></li>`).join('');
+}
+
+// ============ SETTINGS ============
+function openSettings(){loadConfig().then(()=>{loadServerConfig();openModal('settingsModal')});clearMsgs();}
+function closeSettings(){closeModal('settingsModal');}
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('tab-'+name).classList.add('active');clearMsgs();
+}
+function clearMsgs(){['msgGeneral','msgServices','msgSecurity','msgServer','msgFirewall','msgAutostart','msgBackup','msgBackupConfig'].forEach(id=>{const el=document.getElementById(id);if(el){el.className='msg';el.textContent='';}})}
+function showMsg(id,text,type){const el=document.getElementById(id);if(el){el.textContent=text;el.className='msg '+type;}}
+
+async function saveGeneral(){const d=await apiPost('/api/config',{hotel_name:document.getElementById('setHotelName').value.trim()});if(!d)return;if(d.error){showMsg('msgGeneral',d.error,'error');return;}showMsg('msgGeneral',t('success_config'),'success');loadConfig();}
+async function saveServices(){const d=await apiPost('/api/config',{services:{restaurant:document.getElementById('setRestaurant').value.trim(),massage_room:document.getElementById('setMassage').value.trim(),cafe:document.getElementById('setCafe').value.trim()}});if(!d)return;if(d.error){showMsg('msgServices',d.error,'error');return;}showMsg('msgServices',t('success_config'),'success');loadConfig();}
+async function savePassword(){const d=await apiPost('/api/change-password',{current_password:document.getElementById('setCurrPw').value,new_password:document.getElementById('setNewPw').value,confirm_password:document.getElementById('setConfPw').value});if(!d)return;if(d.error){showMsg('msgSecurity',d.error,'error');return;}showMsg('msgSecurity',t('success_password'),'success');document.getElementById('setCurrPw').value='';document.getElementById('setNewPw').value='';document.getElementById('setConfPw').value='';}
+
+// ============ MODALS ============
+function openModal(id){const m=document.getElementById(id);m.style.display='flex';requestAnimationFrame(()=>m.classList.add('active'));}
+function closeModal(id){const m=document.getElementById(id);m.classList.remove('active');setTimeout(()=>m.style.display='none',300);}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);});});
+function clearMsgs(){['msgGeneral','msgServices','msgSecurity','msgServer','msgFirewall','msgAutostart','msgBackup','msgBackupConfig'].forEach(id=>{const el=document.getElementById(id);if(el){el.className='msg';el.textContent='';}})}
+
+// ============ TERMINAL STATUS ============
+async function loadTerminalStatus(){
+  try{
+    const d=await api('/api/terminals/status');if(!d)return;
+    const container=document.getElementById('terminalDots');
+    container.innerHTML=Object.entries(d).map(([key,info])=>{
+      const name=serviceNames[key]||key;
+      const dotClass=info.online?'online':'offline';
+      const count=info.connected_count;
+      return '<div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary)">'+
+        '<span class="conn-dot '+dotClass+'"></span>'+
+        '<span>'+name+'</span>'+
+        '<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">('+count+')</span>'+
+        '</div>';
+    }).join('');
+  }catch(e){}
+}
+
+// ============ SERVER CONFIG ============
+async function loadServerConfig(){
+  try{
+    const d=await api('/api/server-config');if(!d)return;
+    const p=document.getElementById('setPort');if(p)p.value=d.port||5000;
+    const rr=document.getElementById('setRoomRanges');if(rr)rr.value=d.room_ranges||'';
+    const mh=document.getElementById('setMdnsHost');if(mh)mh.value=d.mdns_hostname||'hotel-system';
+    const bp=document.getElementById('setBackupPath');if(bp)bp.value=d.backup_path||'';
+    const bi=document.getElementById('setBackupInterval');if(bi)bi.value=d.auto_backup_interval||60;
+  }catch(e){}
+  // Load autostart status
+  try{
+    const a=await api('/api/autostart');
+    const btn=document.getElementById('btnAutostart');
+    if(!a||!a.available){btn.textContent='Non disponible (Windows uniquement)';btn.disabled=true;}
+    else{btn.textContent=a.enabled?'Desactiver le demarrage auto':'Activer le demarrage auto';btn._enabled=a.enabled;}
+  }catch(e){}
+}
+async function saveServerConfig(){
+  const d=await apiPost('/api/server-config',{
+    port:parseInt(document.getElementById('setPort').value)||5000,
+    room_ranges:document.getElementById('setRoomRanges').value.trim(),
+    mdns_hostname:document.getElementById('setMdnsHost').value.trim()
+  });
+  if(!d)return;
+  if(d.error){showMsg('msgServer',d.error,'error');return;}
+  showMsg('msgServer','Configuration serveur sauvegardee (redemarrage requis pour le port)','success');
+}
+async function saveBackupConfig(){
+  const d=await apiPost('/api/server-config',{
+    backup_path:document.getElementById('setBackupPath').value.trim(),
+    auto_backup_interval:parseInt(document.getElementById('setBackupInterval').value)||60
+  });
+  if(!d)return;
+  if(d.error){showMsg('msgBackupConfig',d.error,'error');return;}
+  showMsg('msgBackupConfig','Configuration sauvegarde mise a jour','success');
+}
+async function configFirewall(){
+  const d=await apiPost('/api/configure-firewall',{});
+  if(!d)return;
+  if(d.error){showMsg('msgFirewall',d.error,'error');return;}
+  showMsg('msgFirewall',d.message||'OK','success');
+}
+async function toggleAutostart(){
+  const btn=document.getElementById('btnAutostart');
+  const enable=!btn._enabled;
+  const d=await apiPost('/api/autostart',{enable});
+  if(!d)return;
+  if(d.error){showMsg('msgAutostart',d.error,'error');return;}
+  showMsg('msgAutostart',d.message,'success');
+  btn._enabled=enable;
+  btn.textContent=enable?'Desactiver le demarrage auto':'Activer le demarrage auto';
+}
+
+// ============ RESTORE DB ============
+async function uploadRestore(){
+  const file=document.getElementById('restoreFile').files[0];
+  if(!file){showMsg('msgBackup','Selectionnez un fichier .db','error');return;}
+  if(!confirm('ATTENTION: Cela remplacera TOUTES les donnees actuelles. Continuer?'))return;
+  const fd=new FormData();fd.append('file',file);
+  try{
+    const r=await fetch('/api/restore',{method:'POST',credentials:'include',body:fd});
+    const d=await r.json();
+    if(d.error){showMsg('msgBackup',d.error,'error');return;}
+    showMsg('msgBackup',d.message,'success');
+  }catch(e){showMsg('msgBackup','Erreur de connexion','error');}
+}
+
+// ============ REPORTS ============
+async function loadReport(){
+  const from=document.getElementById('reportFrom').value;
+  const to=document.getElementById('reportTo').value;
+  if(!from||!to){return;}
+  const d=await api('/api/reports/usage?from='+from+'&to='+to);
+  if(!d)return;
+  const container=document.getElementById('reportResults');
+  if(!d.usage||!d.usage.length){container.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-muted)">Aucune donnee pour cette periode</div>';return;}
+  // Group by room
+  const rooms={};
+  d.usage.forEach(u=>{
+    if(!rooms[u.room_number])rooms[u.room_number]=[];
+    rooms[u.room_number].push(u);
+  });
+  let html='<table style="width:100%;border-collapse:collapse;font-size:12px">';
+  html+='<thead><tr style="border-bottom:2px solid var(--border-md)"><th style="padding:8px;text-align:left">Chambre</th><th style="padding:8px;text-align:left">Service</th><th style="padding:8px;text-align:left">Date</th><th style="padding:8px;text-align:left">Type</th><th style="padding:8px;text-align:left">Heure</th></tr></thead><tbody>';
+  Object.entries(rooms).forEach(([room,records])=>{
+    records.forEach((u,i)=>{
+      html+='<tr style="border-bottom:1px solid var(--border)">';
+      html+='<td style="padding:6px 8px;font-family:var(--font-mono)">'+(i===0?room:'')+'</td>';
+      html+='<td style="padding:6px 8px">'+(serviceNames[u.service_key]||u.service_key)+'</td>';
+      html+='<td style="padding:6px 8px;font-family:var(--font-mono)">'+u.usage_date+'</td>';
+      html+='<td style="padding:6px 8px">'+(u.meal_type||'--')+'</td>';
+      html+='<td style="padding:6px 8px;font-family:var(--font-mono)">'+u.used_at.split(' ')[1]+'</td>';
+      html+='</tr>';
+    });
+  });
+  html+='</tbody></table>';
+  // Daily totals
+  if(d.stats&&d.stats.length){
+    html+='<div style="margin-top:16px;font-size:11px;text-transform:uppercase;color:var(--text-muted);font-weight:500;letter-spacing:.06em">Totaux quotidiens</div>';
+    html+='<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:8px"><thead><tr style="border-bottom:2px solid var(--border-md)"><th style="padding:6px 8px;text-align:left">Date</th><th style="padding:6px 8px;text-align:left">Service</th><th style="padding:6px 8px;text-align:left">Nombre</th></tr></thead><tbody>';
+    d.stats.forEach(s=>{
+      html+='<tr style="border-bottom:1px solid var(--border)"><td style="padding:4px 8px;font-family:var(--font-mono)">'+s.date+'</td><td style="padding:4px 8px">'+(serviceNames[s.service_key]||s.service_key)+'</td><td style="padding:4px 8px;font-family:var(--font-mono)">'+s.count+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  }
+  container.innerHTML=html;
+}
+
+function printReport(){
+  const content=document.getElementById('reportResults').innerHTML;
+  if(!content)return;
+  const win=window.open('','_blank','width=800,height=600');
+  win.document.write('<!DOCTYPE html><html><head><title>Rapport - '+hotelName+'</title><style>body{font-family:Segoe UI,sans-serif;padding:30px;color:#1a1a1a}table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid #eee;text-align:left;font-size:12px}th{font-weight:600;border-bottom:2px solid #ccc}h1{font-size:18px;margin-bottom:16px}@media print{body{padding:15px}}</style></head><body><h1>'+hotelName+' - Rapport d\'utilisation</h1><div style="font-size:12px;color:#888;margin-bottom:16px">'+new Date().toLocaleString()+'</div>'+content+'<script>window.onload=function(){window.print();}<\/script></body></html>');
+  win.document.close();
+}
+
+// ============ PRINT CHECKOUT ============
+function printCheckoutSummary(){
+  const content=document.getElementById('checkoutBody').innerHTML;
+  const win=window.open('','_blank','width=800,height=600');
+  win.document.write('<!DOCTYPE html><html><head><title>Fiche de depart - '+hotelName+'</title><style>body{font-family:Segoe UI,sans-serif;padding:30px;color:#1a1a1a}.summary-row{display:flex;padding:8px 0;border-bottom:1px solid #eee}.lbl{font-weight:600;min-width:140px;color:#555}.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;background:#f0e8d0;color:#7a6020;margin:2px}.usage-tag{display:inline-block;padding:2px 6px;border-radius:10px;font-size:10px;margin:2px}.usage-tag.used{background:#d4edda;color:#155724}.summary-log-entry{padding:4px 0;font-size:12px;border-bottom:1px solid #f5f5f5}.room-num{font-weight:700;font-size:16px}h1{font-size:18px;margin-bottom:16px}@media print{body{padding:15px}}</style></head><body><h1>'+hotelName+' - Fiche de depart</h1><div style="font-size:12px;color:#888;margin-bottom:16px">'+new Date().toLocaleString()+'</div>'+content+'<script>window.onload=function(){window.print();}<\/script></body></html>');
+  win.document.close();
+}
+
+// ============ INIT ============
+document.getElementById('ciIn').value=new Date().toISOString().slice(0,10);
+applyLang();applyTheme();loadConfig();loadStats();refreshGuests();loadLogs();loadTerminalStatus();loadServerConfig();
+setInterval(loadStats,5000);setInterval(loadLogs,5000);setInterval(refreshGuests,10000);setInterval(loadTerminalStatus,10000);
+</script>
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant -- Hotel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg-0:#0c0c0c;
+  --bg-1:#141414;
+  --bg-2:#1c1c1c;
+  --bg-3:#242424;
+  --bg-4:#2e2e2e;
+  --txt:#e8e8e8;
+  --txt-2:#a0a0a0;
+  --txt-3:#666;
+  --txt-4:#444;
+  --green:#22c55e;
+  --green-dim:rgba(34,197,94,0.08);
+  --green-border:rgba(34,197,94,0.20);
+  --red:#ef4444;
+  --red-dim:rgba(239,68,68,0.08);
+  --red-border:rgba(239,68,68,0.20);
+  --amber:#f59e0b;
+  --blue:#3b82f6;
+  --purple:#8b5cf6;
+  --border:#222;
+  --border-2:#2a2a2a;
+  --font:'Inter',system-ui,-apple-system,sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+
+html{height:100%}
+body{
+  min-height:100%;font-family:var(--font);font-size:14px;
+  background:var(--bg-0);color:var(--txt);
+  display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---- NAV ---- */
+.nav{
+  background:var(--bg-1);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;height:48px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.nav-left{display:flex;align-items:center;gap:12px}
+.nav-brand{font-size:13px;font-weight:600;color:var(--txt);display:flex;align-items:center;gap:8px}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.nav-sep{width:1px;height:20px;background:var(--border)}
+.nav-service{
+  font-family:var(--mono);font-size:11px;
+  background:var(--bg-3);padding:3px 10px;border-radius:4px;
+  color:var(--amber);font-weight:500;
+}
+.nav-right{display:flex;align-items:center;gap:6px}
+.clock{
+  font-family:var(--mono);font-size:12px;color:var(--txt-3);
+  letter-spacing:0.05em;padding-right:8px;
+}
+.n-btn{
+  background:var(--bg-2);border:1px solid var(--border);
+  color:var(--txt-2);padding:5px 10px;border-radius:6px;
+  font-size:11px;font-family:var(--font);font-weight:500;
+  cursor:pointer;transition:all .12s;
+}
+.n-btn:hover{border-color:var(--border-2);color:var(--txt);background:var(--bg-3)}
+.n-btn.danger{color:var(--red)}
+.n-btn.danger:hover{background:var(--red-dim);border-color:var(--red-border)}
+.bell-wrap{position:relative}
+.bell-btn{
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:6px;padding:5px 9px;font-size:14px;
+  cursor:pointer;display:flex;align-items:center;
+  transition:all .12s;position:relative;
+}
+.bell-btn:hover{border-color:var(--border-2);background:var(--bg-3)}
+.bell-badge{
+  position:absolute;top:-3px;right:-3px;
+  background:var(--red);color:#fff;font-size:8px;font-weight:700;
+  width:14px;height:14px;border-radius:50%;
+  display:none;align-items:center;justify-content:center;
+  font-family:var(--mono);
+}
+.bell-badge.show{display:flex}
+.bell-dropdown{
+  position:absolute;top:40px;right:0;width:320px;max-height:350px;overflow-y:auto;
+  background:var(--bg-2);border:1px solid var(--border);border-radius:10px;
+  box-shadow:0 16px 48px rgba(0,0,0,.6);display:none;z-index:200;
+}
+.bell-dropdown.open{display:block}
+.dd-header{
+  padding:10px 14px;border-bottom:1px solid var(--border);
+  font-size:11px;font-weight:600;color:var(--txt-3);
+  text-transform:uppercase;letter-spacing:0.06em;
+}
+.dd-item{padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.dd-item:hover{background:var(--bg-3)}
+.dd-room{
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  color:var(--amber);background:rgba(245,158,11,0.1);
+  padding:1px 6px;border-radius:3px;
+}
+.dd-time{font-size:10px;color:var(--txt-4);margin-top:3px;font-family:var(--mono)}
+.dd-empty{padding:20px;text-align:center;color:var(--txt-3);font-size:13px}
+
+/* ---- LAYOUT ---- */
+.shell{
+  flex:1;max-width:680px;width:100%;
+  margin:0 auto;padding:32px 24px;
+}
+
+/* ---- SECTION TITLE ---- */
+.section-head{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:24px;
+}
+.sh-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:rgba(245,158,11,0.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+}
+.sh-text h1{font-size:18px;font-weight:600;letter-spacing:-0.01em}
+.sh-text p{font-size:12px;color:var(--txt-3);margin-top:1px}
+
+/* ---- INPUT BLOCK ---- */
+.input-block{
+  background:var(--bg-1);border:1px solid var(--border);
+  border-radius:12px;padding:24px;margin-bottom:16px;
+}
+.input-label{
+  font-size:11px;font-weight:600;color:var(--txt-3);
+  text-transform:uppercase;letter-spacing:0.06em;
+  margin-bottom:10px;display:block;
+}
+.room-input{
+  width:100%;padding:18px 16px;
+  background:var(--bg-0);border:1px solid var(--border);
+  border-radius:10px;color:var(--txt);
+  font-size:32px;font-weight:300;text-align:center;
+  font-family:var(--mono);letter-spacing:6px;
+  outline:none;transition:all .15s;
+}
+.room-input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,158,11,0.1)}
+.room-input::placeholder{color:var(--txt-4)}
+
+.btn-grid{display:grid;gap:8px;margin-top:16px}
+.btn-grid-main{grid-template-columns:1fr}
+.btn-grid-meal{grid-template-columns:1fr 1fr}
+
+.btn{
+  padding:12px 16px;border:none;border-radius:8px;
+  font-family:var(--font);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .12s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-check{background:var(--bg-3);color:var(--txt)}
+.btn-check:hover{background:var(--bg-4)}
+.btn-green{background:var(--green);color:#000}
+.btn-green:hover{background:#16a34a}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-purple:hover{background:#7c3aed}
+.btn .key-hint{
+  font-family:var(--mono);font-size:10px;
+  background:rgba(0,0,0,0.2);padding:2px 6px;
+  border-radius:3px;opacity:0.7;
+}
+
+/* ---- RESULT ---- */
+.result-block{
+  border-radius:12px;padding:20px 24px;
+  margin-bottom:16px;
+  opacity:0;transform:translateY(6px);
+  transition:all .3s;
+}
+.result-block.show{opacity:1;transform:translateY(0)}
+.result-block.ok{background:var(--green-dim);border:1px solid var(--green-border)}
+.result-block.no{background:var(--red-dim);border:1px solid var(--red-border)}
+
+.result-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.result-indicator{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;
+}
+.result-block.ok .result-indicator{background:var(--green);color:#000}
+.result-block.no .result-indicator{background:var(--red);color:#fff}
+.result-name{font-size:17px;font-weight:600;flex:1}
+.result-room-pill{
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  background:var(--bg-3);padding:3px 10px;border-radius:20px;
+  color:var(--txt-2);
+}
+.result-msg{font-size:13px;color:var(--txt-2);padding-left:38px}
+
+/* ---- STATS ROW ---- */
+.stats-row{
+  display:grid;grid-template-columns:140px 1fr;
+  gap:12px;margin-bottom:0;
+}
+.stat-card{
+  background:var(--bg-1);border:1px solid var(--border);
+  border-radius:12px;padding:20px;
+}
+.stat-label{font-size:11px;color:var(--txt-3);font-weight:500;margin-bottom:8px}
+.stat-val{
+  font-family:var(--mono);font-size:40px;font-weight:600;
+  color:var(--amber);line-height:1;
+}
+.stat-unit{font-size:11px;color:var(--txt-4);margin-top:4px}
+
+/* ---- LOG CARD ---- */
+.log-card{
+  background:var(--bg-1);border:1px solid var(--border);
+  border-radius:12px;padding:16px 20px;
+  max-height:260px;overflow-y:auto;
+}
+.log-title{
+  font-size:11px;font-weight:600;color:var(--txt-3);
+  text-transform:uppercase;letter-spacing:0.06em;
+  margin-bottom:10px;
+}
+.log-list{list-style:none}
+.log-row{
+  padding:7px 0;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;font-size:12px;
+}
+.log-row:last-child{border-bottom:none}
+.log-pill{
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  padding:2px 8px;border-radius:4px;flex-shrink:0;
+}
+.log-pill.room{background:rgba(245,158,11,0.1);color:var(--amber)}
+.log-pill.ok{background:var(--green-dim);color:var(--green)}
+.log-pill.no{background:var(--red-dim);color:var(--red)}
+.log-who{color:var(--txt-2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-when{font-family:var(--mono);font-size:10px;color:var(--txt-4);flex-shrink:0}
+.log-empty{color:var(--txt-3);font-size:12px;font-style:italic;padding:10px 0}
+
+/* ---- FOOTER ---- */
+.foot{
+  text-align:center;padding:16px;
+  font-size:11px;color:var(--txt-4);
+  font-family:var(--mono);letter-spacing:0.04em;
+  border-top:1px solid var(--border);margin-top:auto;
+}
+
+/* ---- TOAST ---- */
+.notif-toast{
+  position:fixed;right:16px;
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:12px;border-left:3px solid var(--amber);
+  padding:14px 18px;min-width:280px;max-width:340px;
+  z-index:10000;
+  transform:translateX(calc(100% + 40px));
+  transition:transform .4s cubic-bezier(.22,1,.36,1),top .3s ease;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+}
+.notif-toast.visible{transform:translateX(0)}
+.nt-room{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--amber)}
+.nt-name{font-size:14px;font-weight:500;margin-top:2px}
+.nt-msg{font-size:12px;color:var(--txt-3);margin-top:3px}
+.nt-time{font-size:9px;color:var(--txt-4);margin-top:3px;font-family:var(--mono)}
+
+/* ---- KBD SHORTCUT HINTS ---- */
+.shortcuts{
+  display:flex;gap:12px;justify-content:center;
+  margin-top:12px;margin-bottom:24px;
+}
+.sc{
+  font-size:11px;color:var(--txt-4);
+  display:flex;align-items:center;gap:4px;
+}
+.sc kbd{
+  font-family:var(--mono);font-size:10px;
+  background:var(--bg-3);border:1px solid var(--border);
+  padding:1px 6px;border-radius:4px;color:var(--txt-3);
+}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:700px){
+  .shell{padding:20px 16px}
+  .stats-row{grid-template-columns:1fr}
+  .room-input{font-size:24px}
+}
+
+[dir="rtl"] .nav-right{flex-direction:row-reverse}
+[dir="rtl"] .bell-dropdown{right:auto;left:0}
+[dir="rtl"] .notif-toast{right:auto;left:16px;transform:translateX(calc(-100% - 40px));border-left:none;border-right:3px solid var(--amber)}
+[dir="rtl"] .notif-toast.visible{transform:translateX(0)}
+[dir="rtl"] .result-msg{padding-left:0;padding-right:38px}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg-4);border-radius:2px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-left">
+    <div class="nav-brand">
+      <span class="nav-dot"></span>
+      <span id="navHotelName">Hotel</span>
+    </div>
+    <div class="nav-sep"></div>
+    <span class="nav-service" id="navService">restaurant</span>
+  </div>
+  <div class="nav-right">
+    <span class="clock" id="navClock">--:--:--</span>
+    <div class="bell-wrap" id="bellWrap" onclick="toggleBell()">
+      <div class="bell-btn">&#x1f514;<span class="bell-badge" id="bellBadge">0</span></div>
+      <div class="bell-dropdown" id="bellDropdown">
+        <div class="dd-header" data-i18n="notifications">Notifications</div>
+        <div id="bellList"></div>
+      </div>
+    </div>
+    <button class="n-btn" onclick="toggleLang()">FR / AR</button>
+    <a href="/logout" class="n-btn danger" data-i18n="logout">Sortir</a>
+  </div>
+</nav>
+
+<div class="shell">
+
+  <div class="section-head">
+    <div class="sh-icon">&#127860;</div>
+    <div class="sh-text">
+      <h1 id="pageTitle">Restaurant</h1>
+      <p>Verification d'acces aux repas</p>
+    </div>
+  </div>
+
+  <div class="input-block">
+    <label class="input-label" data-i18n="room_number">Numero de chambre</label>
+    <input class="room-input" type="text" id="roomInput" placeholder="101" autofocus>
+
+    <div class="btn-grid btn-grid-main" style="margin-top:14px">
+      <button class="btn btn-check" onclick="doVerify()" data-i18n="verify">
+        Verifier l'acces
+        <span class="key-hint">Enter</span>
+      </button>
+    </div>
+    <div class="btn-grid btn-grid-meal" style="margin-top:8px">
+      <button class="btn btn-green" onclick="useCredit('lunch')" data-i18n="use_lunch">
+        Dejeuner
+        <span class="key-hint">F1</span>
+      </button>
+      <button class="btn btn-purple" onclick="useCredit('dinner')" data-i18n="use_dinner">
+        Diner
+        <span class="key-hint">F2</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="shortcuts">
+    <span class="sc"><kbd>Enter</kbd> verifier</span>
+    <span class="sc"><kbd>F1</kbd> dejeuner</span>
+    <span class="sc"><kbd>F2</kbd> diner</span>
+    <span class="sc"><kbd>Esc</kbd> effacer</span>
+  </div>
+
+  <div class="result-block" id="resultCard"></div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label" data-i18n="verifications_today">Aujourd'hui</div>
+      <div class="stat-val" id="todayCount">0</div>
+      <div class="stat-unit">verifications</div>
+    </div>
+    <div class="log-card">
+      <div class="log-title" data-i18n="recent_verifications">Historique recent</div>
+      <ul class="log-list" id="historyList"></ul>
+      <div class="log-empty" id="emptyHistory" data-i18n="no_verifications">Aucune verification</div>
+    </div>
+  </div>
+</div>
+
+<div class="foot" data-i18n="footer">Systeme de Gestion Hoteliere -- Reseau Local v2.0</div>
+
+<script>
+const SERVICE_KEY='restaurant';
+const TR={
+  fr:{notifications:'Notifications',logout:'Sortir',room_number:'Numero de chambre',verify:'Verifier l\'acces',use_lunch:'Dejeuner',use_dinner:'Diner',verifications_today:"Aujourd'hui",recent_verifications:'Historique recent',no_verifications:'Aucune verification',footer:'Systeme de Gestion Hoteliere -- Reseau Local v2.0',allowed:'OK',denied:'Refuse',access_granted:'Acces accorde',access_denied:'Acces refuse',room:'Ch.',no_notifications:'Aucune notification',room_not_found:'Chambre non trouvee',lunch_granted:'Dejeuner valide',dinner_granted:'Diner valide',lunch_denied:'Dejeuner refuse',dinner_denied:'Diner refuse',has_lunch:'Dejeuner inclus',has_dinner:'Diner inclus'},
+  ar:{notifications:'\u0625\u0634\u0639\u0627\u0631\u0627\u062a',logout:'\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c',room_number:'\u0631\u0642\u0645 \u0627\u0644\u063a\u0631\u0641\u0629',verify:'\u062a\u062d\u0642\u0642',use_lunch:'\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0627\u0644\u063a\u062f\u0627\u0621',use_dinner:'\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0627\u0644\u0639\u0634\u0627\u0621',verifications_today:'\u0627\u0644\u062a\u062d\u0642\u0642\u0627\u062a \u0627\u0644\u064a\u0648\u0645',recent_verifications:'\u0622\u062e\u0631 \u0627\u0644\u062a\u062d\u0642\u0642\u0627\u062a',no_verifications:'\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u062d\u0642\u0642\u0627\u062a',footer:'\u0646\u0638\u0627\u0645 \u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0641\u0646\u062f\u0642 -- \u0627\u0644\u0634\u0628\u0643\u0629 \u0627\u0644\u0645\u062d\u0644\u064a\u0629 v2.0',allowed:'\u0645\u0633\u0645\u0648\u062d',denied:'\u0645\u0631\u0641\u0648\u0636',access_granted:'\u062a\u0645 \u0627\u0644\u0633\u0645\u0627\u062d \u0628\u0627\u0644\u062f\u062e\u0648\u0644',access_denied:'\u062a\u0645 \u0631\u0641\u0636 \u0627\u0644\u062f\u062e\u0648\u0644',room:'\u0627\u0644\u063a\u0631\u0641\u0629',no_notifications:'\u0644\u0627 \u062a\u0648\u062c\u062f \u0625\u0634\u0639\u0627\u0631\u0627\u062a',room_not_found:'\u0627\u0644\u063a\u0631\u0641\u0629 \u063a\u064a\u0631 \u0645\u0648\u062c\u0648\u062f\u0629',lunch_granted:'\u062a\u0645 \u0627\u0644\u0633\u0645\u0627\u062d \u0628\u0627\u0644\u063a\u062f\u0627\u0621',dinner_granted:'\u062a\u0645 \u0627\u0644\u0633\u0645\u0627\u062d \u0628\u0627\u0644\u0639\u0634\u0627\u0621',lunch_denied:'\u062a\u0645 \u0631\u0641\u0636 \u0627\u0644\u063a\u062f\u0627\u0621',dinner_denied:'\u062a\u0645 \u0631\u0641\u0636 \u0627\u0644\u0639\u0634\u0627\u0621',has_lunch:'\u0627\u0644\u063a\u062f\u0627\u0621 \u0645\u0634\u0645\u0648\u0644',has_dinner:'\u0627\u0644\u0639\u0634\u0627\u0621 \u0645\u0634\u0645\u0648\u0644'}
+};
+let lang=localStorage.getItem('lang')||'fr';
+let serviceName='Restaurant';let hotelName='Hotel';let bellCount=0;let toastStack=[];
+const t=k=>(TR[lang]&&TR[lang][k])||k;
+
+function updateClock(){const now=new Date();const h=String(now.getHours()).padStart(2,'0');const m=String(now.getMinutes()).padStart(2,'0');const s=String(now.getSeconds()).padStart(2,'0');document.getElementById('navClock').textContent=h+':'+m+':'+s;}
+setInterval(updateClock,1000);updateClock();
+
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(TR[lang]&&TR[lang][k])el.textContent=TR[lang][k];});}
+function toggleLang(){lang=lang==='fr'?'ar':'fr';localStorage.setItem('lang',lang);applyLang();renderHistory();}
+
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(e.key==='F1'){e.preventDefault();useCredit('lunch');}
+  if(e.key==='F2'){e.preventDefault();useCredit('dinner');}
+  if(e.key==='Escape'){document.getElementById('roomInput').value='';document.getElementById('roomInput').focus();}
+});
+
+async function api(url,opts){const r=await fetch(url,{credentials:'include',...opts});if(r.status===401){window.location.href='/login';return null;}return r.json();}
+async function apiPost(url,body){return api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+
+async function loadStats(){
+  const d=await api('/api/stats');if(!d)return;
+  if(d.hotel_name){hotelName=d.hotel_name;document.getElementById('navHotelName').textContent=hotelName;document.title=serviceName+' -- '+hotelName;}
+  if(d.service_names&&d.service_names[SERVICE_KEY]){
+    serviceName=d.service_names[SERVICE_KEY];
+    document.getElementById('pageTitle').textContent=serviceName;
+    document.getElementById('navService').textContent=serviceName.toLowerCase();
+  }
+  document.getElementById('todayCount').textContent=(d.service_counts&&d.service_counts[SERVICE_KEY])||0;
+}
+
+async function doVerify(){
+  const room=document.getElementById('roomInput').value.trim();if(!room)return;
+  const d=await apiPost('/api/verify',{room_number:room,service_key:SERVICE_KEY});if(!d)return;
+  const card=document.getElementById('resultCard');
+  card.classList.remove('show','ok','no');void card.offsetWidth;
+  if(d.allowed){
+    let meals=[];
+    if(d.meal_lunch)meals.push(t('has_lunch'));
+    if(d.meal_dinner)meals.push(t('has_dinner'));
+    card.className='result-block ok';
+    card.innerHTML=`<div class="result-top"><span class="result-indicator">\u2713</span><span class="result-name">${d.guest_name}</span><span class="result-room-pill">${t('room')} ${room}</span></div><div class="result-msg">${t('access_granted')}${meals.length?' \u2014 '+meals.join(', '):''}</div>`;
+  } else {
+    card.className='result-block no';
+    card.innerHTML=`<div class="result-top"><span class="result-indicator">\u2717</span><span class="result-name">${d.guest_name||t('room_not_found')}</span><span class="result-room-pill">${t('room')} ${room}</span></div><div class="result-msg">${t('access_denied')}</div>`;
+  }
+  requestAnimationFrame(()=>card.classList.add('show'));
+  addHistory(room,d.guest_name||'?',d.allowed,'verify');
+  document.getElementById('roomInput').focus();loadStats();
+}
+
+async function useCredit(mealType){
+  const room=document.getElementById('roomInput').value.trim();if(!room)return;
+  const d=await apiPost('/api/consume-service',{room_number:room,service_key:SERVICE_KEY,meal_type:mealType});if(!d)return;
+  const card=document.getElementById('resultCard');
+  card.classList.remove('show','ok','no');void card.offsetWidth;
+  if(d.success){
+    card.className='result-block ok';
+    card.innerHTML=`<div class="result-top"><span class="result-indicator">\u2713</span><span class="result-name">${d.guest_name}</span><span class="result-room-pill">${t('room')} ${room}</span></div><div class="result-msg">${mealType==='lunch'?t('lunch_granted'):t('dinner_granted')}</div>`;
+    addHistory(room,d.guest_name||'?',true,mealType);
+  } else {
+    card.className='result-block no';
+    card.innerHTML=`<div class="result-top"><span class="result-indicator">\u2717</span><span class="result-name">${d.guest_name||t('room_not_found')}</span><span class="result-room-pill">${t('room')} ${room}</span></div><div class="result-msg">${d.error||t('access_denied')}</div>`;
+    addHistory(room,'?',false,mealType);
+  }
+  requestAnimationFrame(()=>card.classList.add('show'));
+  document.getElementById('roomInput').value='';document.getElementById('roomInput').focus();loadStats();
+}
+
+document.getElementById('roomInput').addEventListener('keydown',e=>{if(e.key==='Enter')doVerify();});
+
+function getHistory(){try{return JSON.parse(localStorage.getItem('hist_'+SERVICE_KEY)||'[]');}catch{return [];}}
+function addHistory(room,name,allowed,type){const h=getHistory();h.unshift({room,name,allowed,type:type||'verify',time:new Date().toLocaleTimeString()});if(h.length>10)h.length=10;localStorage.setItem('hist_'+SERVICE_KEY,JSON.stringify(h));renderHistory();}
+function renderHistory(){
+  const h=getHistory();const list=document.getElementById('historyList');const empty=document.getElementById('emptyHistory');
+  if(!h.length){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=h.map(i=>{
+    const tag=i.type==='lunch'?'L':i.type==='dinner'?'D':'V';
+    return `<li class="log-row"><span class="log-pill room">${i.room}</span><span class="log-who">${i.name}</span><span class="log-pill ${i.allowed?'ok':'no'}">${tag}</span><span class="log-when">${i.time}</span></li>`;
+  }).join('');
+}
+
+function playChime(){try{const ac=new(window.AudioContext||window.webkitAudioContext)();const o1=ac.createOscillator(),g1=ac.createGain();o1.connect(g1);g1.connect(ac.destination);o1.type='sine';o1.frequency.setValueAtTime(880,ac.currentTime);g1.gain.setValueAtTime(0.18,ac.currentTime);g1.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.3);o1.start(ac.currentTime);o1.stop(ac.currentTime+0.3);const o2=ac.createOscillator(),g2=ac.createGain();o2.connect(g2);g2.connect(ac.destination);o2.type='sine';o2.frequency.setValueAtTime(1100,ac.currentTime+0.15);g2.gain.setValueAtTime(0,ac.currentTime);g2.gain.setValueAtTime(0.18,ac.currentTime+0.15);g2.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.5);o2.start(ac.currentTime+0.15);o2.stop(ac.currentTime+0.5);}catch(e){}}
+
+function showNotifToast(data){const toast=document.createElement('div');toast.className='notif-toast';let top=60;toastStack.forEach(t=>{top+=t.offsetHeight+10;});toast.style.top=top+'px';toast.innerHTML=`<div class="nt-room">${data.room_number}</div><div class="nt-name">${data.guest_name}</div><div class="nt-msg">${data.message}</div><div class="nt-time">${data.timestamp}</div>`;document.body.appendChild(toast);toastStack.push(toast);requestAnimationFrame(()=>requestAnimationFrame(()=>toast.classList.add('visible')));setTimeout(()=>{toast.classList.remove('visible');setTimeout(()=>{toast.remove();toastStack=toastStack.filter(t2=>t2!==toast);},500);},8000);}
+
+function updateBadge(){const b=document.getElementById('bellBadge');b.textContent=bellCount;b.classList.toggle('show',bellCount>0);}
+let bellOpen=false;
+function toggleBell(){bellOpen=!bellOpen;document.getElementById('bellDropdown').classList.toggle('open',bellOpen);if(bellOpen)loadBellNotifs();}
+async function loadBellNotifs(){
+  const d=await api('/api/notifications/'+SERVICE_KEY);if(!d)return;
+  const list=document.getElementById('bellList');
+  if(!d.length){list.innerHTML=`<div class="dd-empty">${t('no_notifications')}</div>`;return;}
+  list.innerHTML=d.map(n=>`<div class="dd-item"><div><span class="dd-room">${n.room_number}</span> -- ${n.guest_name}</div><div style="margin-top:3px;color:var(--txt-3)">${n.message}</div><div class="dd-time">${n.timestamp}</div></div>`).join('');
+  const ids=d.map(n=>n.id);bellCount=0;updateBadge();apiPost('/api/notifications/mark-seen',{ids});
+}
+document.addEventListener('click',e=>{if(bellOpen&&!document.getElementById('bellWrap').contains(e.target)){bellOpen=false;document.getElementById('bellDropdown').classList.remove('open');}});
+
+function connectSSE(){const es=new EventSource('/api/stream/'+SERVICE_KEY);es.onmessage=function(ev){try{const data=JSON.parse(ev.data);playChime();showNotifToast(data);bellCount++;updateBadge();}catch(e){};};}
+
+applyLang();loadStats();renderHistory();connectSSE();setInterval(loadStats,30000);
+</script>
+</body>
+</html>
